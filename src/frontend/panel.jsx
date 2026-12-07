@@ -1,0 +1,166 @@
+// Issue panel: the headline verdict, the cash figure, the reasons with their sources,
+// the readings timeline, a draft decision, and a small form for the return details.
+// Works without Rovo.
+import React, { useEffect, useState } from 'react';
+import ForgeReconciler, {
+  Box, Button, DatePicker, DynamicTable, Heading, Inline, Label, Lozenge, SectionMessage,
+  Spinner, Stack, Strong, Text, TextArea, Textfield, Em,
+} from '@forge/react';
+import { invoke } from '@forge/bridge';
+
+const LOZENGE = {
+  'SETTLED': 'success',
+  'ROLLBACK SUSPECTED': 'removed',
+  'BLOCKER SUSPECTED': 'removed',
+  'CHAIN VOID': 'moved',
+  'CONSISTENT, NOT PROVEN': 'inprogress',
+  'INSUFFICIENT EVIDENCE': 'default',
+};
+const TIER = { A: 'A · signed', B: 'B · trusted', C: 'C · document', R: 'Return' };
+// Spelled-out month so no reader confuses day and month: "7 Dec 2026, 08:13 UTC".
+const checkedLabel = (iso) => new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+}).format(new Date(iso));
+const km = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(n));
+
+function draftDecision(r) {
+  if (!r) return '';
+  const lines = [`Decision for ${r.key}: ${r.verdict}.`];
+  if (r.cash?.line) lines.push(r.cash.line);
+  const cite = r.reasons.filter((x) => x.code !== 'UNREADABLE').slice(0, 3)
+    .map((x) => `- ${x.code} (${TIER[x.tier] || x.tier}, ${x.file || x.source}${x.seq !== undefined ? `, record ${x.seq}` : ''}): ${x.detail}`);
+  lines.push(...cite);
+  lines.push(`Next step: ${r.nextStep}`);
+  lines.push('Checked by Clockproof Desk; decision by the analyst.');
+  return lines.join('\n');
+}
+
+function Details({ issue, onSaved }) {
+  const [v, setV] = useState({
+    vin: issue.vin || '', returnKm: issue.returnKm ?? '', returnDate: issue.returnDate || '',
+    allowanceKm: issue.allowanceKm ?? '', rate: issue.rate ?? '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const save = async () => {
+    setSaving(true); setError(null);
+    try { onSaved(await invoke('saveDetails', v)); } catch (e) { setError(e.message); }
+    setSaving(false);
+  };
+  return (
+    <Stack space="space.100">
+      <Heading as="h4">Return details</Heading>
+      <Inline space="space.100" shouldWrap>
+        <Box><Label labelFor="vin">Vehicle (VIN)</Label><Textfield id="vin" value={v.vin} onChange={set('vin')} /></Box>
+        <Box><Label labelFor="rk">Return reading (km)</Label><Textfield id="rk" type="number" value={String(v.returnKm)} onChange={set('returnKm')} /></Box>
+        <Box><Label labelFor="rd">Return date</Label><DatePicker id="rd" value={v.returnDate} onChange={(d) => setV({ ...v, returnDate: d })} /></Box>
+        <Box><Label labelFor="al">Contract allowance (km)</Label><Textfield id="al" type="number" value={String(v.allowanceKm)} onChange={set('allowanceKm')} /></Box>
+        <Box><Label labelFor="rt">Excess rate per km</Label><Textfield id="rt" type="number" value={String(v.rate)} onChange={set('rate')} /></Box>
+      </Inline>
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      <Inline><Button appearance="primary" isDisabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save and verify'}</Button></Inline>
+    </Stack>
+  );
+}
+
+function App() {
+  const [state, setState] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  const load = async () => {
+    try { setState(await invoke('getState')); } catch (e) { setError(e.message); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const reverify = async () => {
+    setBusy(true);
+    try { await invoke('reverify'); await load(); } catch (e) { setError(e.message); }
+    setBusy(false);
+  };
+
+  if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
+  if (!state) return <Spinner label="Loading mileage evidence" />;
+  const { issue, result } = state;
+  const r = result && !result.skipped ? result : null;
+
+  if (!r) {
+    return (
+      <Stack space="space.200">
+        <Text>Not checked yet. Enter the return details, then attach the mileage evidence: a signed history
+          (<Strong>.cpx</Strong>) and/or a readings file (<Strong>.csv</Strong> with date, odometer_km, tier, source).</Text>
+        <Details issue={issue} onSaved={() => load()} />
+      </Stack>
+    );
+  }
+
+  const reasonRows = r.reasons.map((x, i) => ({
+    key: `r${i}`,
+    cells: [
+      { key: 'c', content: <Strong>{x.code}</Strong> },
+      { key: 't', content: TIER[x.tier] || x.tier },
+      { key: 's', content: `${x.file || x.source}${x.seq !== undefined ? ` · record ${x.seq}` : ''}` },
+      { key: 'd', content: x.detail },
+    ],
+  }));
+  const readingRows = r.timeline.map((t, i) => ({
+    key: `t${i}`,
+    cells: [
+      { key: 'd', content: t.date || '—' },
+      { key: 'k', content: km(t.km) },
+      { key: 't', content: TIER[t.tier] || t.tier },
+      { key: 's', content: t.source },
+    ],
+  }));
+
+  return (
+    <Stack space="space.200">
+      <Inline space="space.100" alignBlock="center">
+        <Lozenge appearance={LOZENGE[r.verdict] || 'default'} isBold>{r.verdict}</Lozenge>
+        <Text><Em>{r.nextStep}</Em></Text>
+      </Inline>
+
+      {r.cash?.line && (
+        <SectionMessage appearance={r.cash.underKm > 0 ? 'warning' : 'information'} title={r.cash.underKm > 0 ? `At least ${r.cash.amount} under-billed` : 'Resale risk'}>
+          <Text>{r.cash.line}</Text>
+        </SectionMessage>
+      )}
+
+      <Text>Return reading <Strong>{km(r.returnKm)} km</Strong> · true distance at least <Strong>{km(r.trueKmLowerBound)} km</Strong>
+        {issue.allowanceKm !== null ? <> · allowance {km(issue.allowanceKm)} km</> : null}</Text>
+
+      <Heading as="h4">Why</Heading>
+      {reasonRows.length
+        ? <DynamicTable head={{ cells: [{ key: 'c', content: 'Finding' }, { key: 't', content: 'Tier' }, { key: 's', content: 'Source' }, { key: 'd', content: 'Detail' }] }} rows={reasonRows} />
+        : <Text>All readings agree. Nothing was found that contradicts the return reading.</Text>}
+
+      <Heading as="h4">Readings</Heading>
+      <DynamicTable head={{ cells: [{ key: 'd', content: 'Date' }, { key: 'k', content: 'km' }, { key: 't', content: 'Tier' }, { key: 's', content: 'Source' }] }} rows={readingRows} />
+
+      {(r.chains || []).filter((c) => c.events?.length).map((c) => (
+        <Stack key={c.source} space="space.050">
+          <Heading as="h5">Signed history {c.source}: {c.status}, {c.records} records</Heading>
+          {c.events.filter((e) => e.type !== 'GENESIS').slice(0, 8).map((e) => (
+            <Text key={e.seq}>Record {e.seq} · {e.type} · {km(e.km)} km · {e.detail}</Text>
+          ))}
+        </Stack>
+      ))}
+
+      {r.ignored?.length ? <Text><Em>Not used: {r.ignored.join(', ')}</Em></Text> : null}
+
+      <Heading as="h4">Draft decision</Heading>
+      <TextArea isReadOnly value={draftDecision(r)} resize="vertical" minimumRows={5} />
+
+      <Inline space="space.100">
+        <Button onClick={reverify} isDisabled={busy}>{busy ? 'Checking…' : 'Re-verify'}</Button>
+        <Button appearance="subtle" onClick={() => setEditing(!editing)}>{editing ? 'Close details' : 'Edit return details'}</Button>
+      </Inline>
+      {editing && <Details issue={issue} onSaved={() => { setEditing(false); load(); }} />}
+      <Text><Em>Checked {checkedLabel(r.checkedAt)} · same evidence, same verdict, every time.</Em></Text>
+    </Stack>
+  );
+}
+
+ForgeReconciler.render(<React.StrictMode><App /></React.StrictMode>);

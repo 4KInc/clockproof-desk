@@ -1,0 +1,5 @@
+# Telematics export
+# SAMPLE DATA in a made-up format; not from any real provider.
+date,odometer_km,tier,source
+2026-02-03,12040,B,Telematics export (sample)
+2026-07-21,21880,B,Telematics export (sample)

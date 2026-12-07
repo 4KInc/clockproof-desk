@@ -1,0 +1,213 @@
+{
+ "trusted_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+ "cases": {
+  "good": {
+   "ok": true,
+   "records": 5,
+   "warnings": [],
+   "km": 0.02,
+   "km_b": 0.02,
+   "events": [
+    [
+     0,
+     "GENESIS",
+     "calibration 500000 µm/tick"
+    ]
+   ]
+  },
+  "rich": {
+   "ok": true,
+   "records": 16,
+   "warnings": [],
+   "km": 0.3515,
+   "km_b": 0.5525,
+   "events": [
+    [
+     0,
+     "GENESIS",
+     "calibration 500000 µm/tick"
+    ],
+    [
+     4,
+     "TAMPER_ATTEMPT",
+     "pid 4242 uid 1000 tried write: refused (EPERM)"
+    ],
+    [
+     5,
+     "GAP",
+     "sampler heartbeat stale, 120.0 ms"
+    ],
+    [
+     6,
+     "RESUME",
+     "after sampler heartbeat stale"
+    ],
+    [
+     7,
+     "BLOCKER_SUSPECT",
+     "A stopped, B moving; ≥ 2.0 m driven, not counted"
+    ],
+    [
+     9,
+     "BLOCKER_CLEAR",
+     "episode over; 202.0 m driven, not counted"
+    ],
+    [
+     10,
+     "SENSOR_MISMATCH",
+     "A and B disagree by 3.7 %"
+    ],
+    [
+     11,
+     "CONFIG",
+     "calibration changed to 505000 µm/tick"
+    ],
+    [
+     12,
+     "SHUTDOWN",
+     ""
+    ],
+    [
+     13,
+     "BOOT",
+     "clean start after SHUTDOWN at seq 12"
+    ],
+    [
+     15,
+     "POWERLOSS",
+     "previous boot ended without SHUTDOWN (last seq 14)"
+    ]
+   ]
+  },
+  "wrong-key": {
+   "ok": false,
+   "bad_index": 0,
+   "error": "record 0: signature invalid"
+  },
+  "embedded-key-differs": {
+   "ok": true,
+   "records": 5,
+   "warnings": [
+    "embedded public key differs from the trusted key; using the trusted key"
+   ],
+   "km": 0.02,
+   "km_b": 0.02,
+   "events": [
+    [
+     0,
+     "GENESIS",
+     "calibration 500000 µm/tick"
+    ]
+   ]
+  },
+  "flip-dist-rec2": {
+   "ok": false,
+   "bad_index": 2,
+   "error": "record 2: signature invalid"
+  },
+  "flip-sig-rec3": {
+   "ok": false,
+   "bad_index": 3,
+   "error": "record 3: signature invalid"
+  },
+  "deleted-rec2": {
+   "ok": false,
+   "bad_index": 2,
+   "error": "record 2: seq is 3, expected 2"
+  },
+  "partial": {
+   "ok": false,
+   "bad_index": 4,
+   "error": "record 4: trailing 187 bytes (partial record)"
+  },
+  "bad-magic": {
+   "ok": false,
+   "bad_index": -1,
+   "error": "record -1: not a Clockproof export (bad magic)"
+  },
+  "empty": {
+   "ok": false,
+   "bad_index": 0,
+   "error": "record 0: chain is empty"
+  },
+  "resigned-rollback": {
+   "ok": false,
+   "bad_index": 3,
+   "error": "record 3: odometer went backwards: 10000 mm -> 1000 mm"
+  },
+  "prev-hash-broken": {
+   "ok": false,
+   "bad_index": 2,
+   "error": "record 2: prev_hash does not match the previous record (chain broken)"
+  },
+  "boot-without-shutdown": {
+   "ok": false,
+   "bad_index": 5,
+   "error": "record 5: new boot starts with BOOT, expected POWERLOSS"
+  },
+  "powerloss-ok": {
+   "ok": true,
+   "records": 6,
+   "warnings": [],
+   "km": 0.02,
+   "km_b": 0.02,
+   "events": [
+    [
+     0,
+     "GENESIS",
+     "calibration 500000 µm/tick"
+    ],
+    [
+     5,
+     "POWERLOSS",
+     "previous boot ended without SHUTDOWN (last seq 4)"
+    ]
+   ]
+  },
+  "powerloss-wrong-pointer": {
+   "ok": false,
+   "bad_index": 5,
+   "error": "record 5: POWERLOSS points at seq 3, previous record is 4"
+  },
+  "boot-id-jump": {
+   "ok": false,
+   "bad_index": 5,
+   "error": "record 5: boot_id jumped 1 -> 3"
+  },
+  "powerloss-same-boot": {
+   "ok": false,
+   "bad_index": 5,
+   "error": "record 5: POWERLOSS without a new boot_id"
+  },
+  "ticks-backwards": {
+   "ok": false,
+   "bad_index": 3,
+   "error": "record 3: ticks_a went backwards within boot 1"
+  },
+  "first-not-genesis": {
+   "ok": false,
+   "bad_index": 0,
+   "error": "record 0: first record must be GENESIS with boot_id 1"
+  },
+  "unknown-flags": {
+   "ok": false,
+   "bad_index": 1,
+   "error": "record 1: unknown flag bits 0x0080"
+  },
+  "unknown-type": {
+   "ok": false,
+   "bad_index": 2,
+   "error": "record 2: unknown record type 99"
+  },
+  "second-genesis": {
+   "ok": false,
+   "bad_index": 4,
+   "error": "record 4: second GENESIS"
+  },
+  "witness-backwards": {
+   "ok": false,
+   "bad_index": 3,
+   "error": "record 3: witness distance went backwards"
+  }
+ }
+}

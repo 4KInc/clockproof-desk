@@ -1,0 +1,4 @@
+# Inspection
+# SAMPLE DATA in a made-up format; not from any real provider.
+date,odometer_km,tier,source
+2026-10-30,27310,C,Collection inspection (sample)

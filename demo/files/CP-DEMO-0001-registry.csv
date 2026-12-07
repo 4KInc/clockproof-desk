@@ -1,0 +1,4 @@
+# Registry extract
+# SAMPLE DATA in a made-up format; not from any real provider.
+date,odometer_km,tier,source
+2026-06-02,31020,B,Registry extract (sample)

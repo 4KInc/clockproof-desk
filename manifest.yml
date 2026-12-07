@@ -1,0 +1,182 @@
+modules:
+  # The app's own fields. They install with the app, so there is no admin field setup.
+  # People enter return details through the issue panel; the verdict is written only by the app.
+  jira:customField:
+    - key: cp-verdict
+      name: Mileage verdict
+      description: One headline verdict on the mileage evidence, written by Clockproof Desk.
+      type: string
+      readOnly: true
+    - key: cp-vin
+      name: Vehicle (VIN)
+      description: The returned vehicle. A signed history counts only if its key is
+        enrolled for this vehicle.
+      type: string
+    - key: cp-return-km
+      name: Return reading (km)
+      description: Odometer reading recorded when the vehicle came back.
+      type: number
+    - key: cp-return-date
+      name: Return date
+      description: Date the vehicle came back. Readings after this date are not used
+        against it.
+      type: date
+    - key: cp-allowance-km
+      name: Contract mileage allowance (km)
+      description: Total distance allowed by the lease before excess charges.
+      type: number
+    - key: cp-rate
+      name: Excess rate per km
+      description: The contract's charge per km over the allowance, in the site currency.
+      type: number
+
+  jira:issuePanel:
+    - key: mileage-panel
+      title: Mileage evidence
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+
+  jira:adminPage:
+    - key: admin
+      title: Clockproof Desk
+      resource: admin
+      resolver:
+        function: admin-resolver
+      render: native
+      useAsGetStarted: true
+
+  trigger:
+    # New tickets, edits and new attachments. ignoreSelf stops the app's own writes looping.
+    - key: evidence-trigger
+      function: on-evidence-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:created:attachment
+      filter:
+        ignoreSelf: true
+
+  rovo:agent:
+    - key: return-mileage-analyst
+      name: Return Mileage Analyst
+      description: Explains the mileage verdict on a vehicle-return ticket, citing the
+        readings and signed records that decide it.
+      prompt: >
+        You help a leasing company's vehicle-return desk understand the mileage
+        verdict on a return ticket. The verdict comes from Clockproof Desk's
+        deterministic verifier; you never decide it and never change it.
+
+        Always call verify-evidence with the work item key you were given (or
+        the one in context) before answering. Use explain-record only when a
+        finding names a record number and the user asks what that record
+        contains.
+
+        Answer only from what the actions return. If they do not say something,
+        say "unknown". Never invent readings, dates, amounts or record numbers.
+
+        Write for an internal comment, in plain English, at most 120 words: 1.
+        First line: the verdict in capitals, then the cash line exactly as given
+        (if any). 2. Two to four bullets: each finding with its source file and
+        record number or date. 3. One sentence on what the evidence does not
+        prove, only if the next step does not already say it. 4. The next step
+        exactly as given. Never repeat a point. End with: "Checked by
+        Clockproof Desk. A person decides."
+      conversationStarters:
+        - Explain the mileage verdict on this return.
+        - Which record shows the problem?
+        - What would settle this case?
+      actions:
+        - verify-evidence
+        - explain-record
+
+  action:
+    - key: verify-evidence
+      name: Verify mileage evidence
+      function: verify-evidence-fn
+      actionVerb: GET
+      description: >
+        Returns Clockproof Desk's verdict for a vehicle-return work item: the
+        headline verdict, the cash figure, each finding with its source and
+        record number, the readings timeline and the signed-history status.
+        Read-only.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example CLSD-12. Leave empty to use the
+            current work item.
+    - key: explain-record
+      name: Explain a signed record
+      function: explain-record-fn
+      actionVerb: GET
+      description: >
+        Returns the stored fields of one record in a work item's signed mileage
+        history (type, odometer, witness distance, event detail) and any
+        findings at that record. Read-only.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key. Leave empty to use the current work item.
+        record:
+          title: Record number
+          type: integer
+          required: true
+          description: The record number (seq) named in a finding.
+        file:
+          title: File name
+          type: string
+          required: false
+          description: The signed history file, if the work item has more than one.
+
+  rovo:mcp:
+    - key: clockproof-mcp
+      name: Clockproof Desk
+      tools:
+        - verify-evidence
+        - explain-record
+
+  function:
+    - key: on-evidence-event
+      handler: index.onEvidenceEvent
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: admin-resolver
+      handler: index.adminResolver
+    - key: verify-evidence-fn
+      handler: index.verifyEvidenceAction
+    - key: explain-record-fn
+      handler: index.explainRecordAction
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+
+app:
+  rovo:
+    tag: clkproof
+    description: Verifies vehicle mileage evidence on Jira return tickets and explains the verdict.
+    keywords:
+      - odometer
+      - mileage
+      - rollback
+      - lease return
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/006a6e5e-c19c-4a2c-bce5-3d18f4587e80
