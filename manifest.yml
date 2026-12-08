@@ -48,6 +48,15 @@ modules:
       render: native
       useAsGetStarted: true
 
+  # The same Get started screen, one click away in Jira's Apps menu.
+  jira:globalPage:
+    - key: start
+      title: Clockproof Desk
+      resource: admin
+      resolver:
+        function: admin-resolver
+      render: native
+
   trigger:
     # New tickets, edits and new attachments. ignoreSelf stops the app's own writes looping.
     - key: evidence-trigger

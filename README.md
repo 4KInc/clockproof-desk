@@ -5,13 +5,15 @@ When a leased car comes back, Clockproof Desk checks every piece of mileage evid
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) · **Video:** TODO YouTube link · **Built on:** Atlassian Forge (Jira custom fields, issue panel, event trigger, Rovo agent and actions, Rovo MCP)
 
 **Proof you can check:**
-- Load the six demo returns from the admin page and each ticket's verdict matches the expected one listed below. The blocker case shows *"Under-billed by at least 4,212 km × €0.12 = €505.44. Hold before remarketing."*
+- A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
+- Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
+- Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
 - `npm test`: 46 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
-A rolled-back odometer costs a leasing company twice. The car is under-billed for excess mileage when it comes back, and then it is resold carrying a false reading under the lessor's name. Carfax estimated in December 2025 that about 2.45 million US cars have suspected rolled-back odometers (a vendor estimate). The return desk usually has the evidence to catch it: a telematics export, a registry or inspection reading, sometimes a signed history from the car. But that evidence is scattered across files and systems, and nobody puts a number on it at the moment the bill goes out.
+A rolled-back odometer costs a leasing company twice. The car is under-billed for excess mileage when it comes back, and then it is resold carrying a false reading under the lessor's name. Carfax estimated in December 2025 that about 2.45 million US cars have suspected rolled-back odometers (a vendor estimate). The return desk usually has the evidence to catch it: a telematics export, a registry or inspection reading, a service record. More is coming: under the EU's [provisional roadworthiness agreement of 2 December 2026](https://www.consilium.europa.eu/en/press/press-releases/2026/12/02/roadworthiness-package-council-and-parliament-agree-on-updated-eu-rules-on-inspections-of-vehicles-and-their-registration/), member states will record odometer readings from periodic tests in a national database or register, and manufacturers will have to transmit readings from connected vehicles at regular intervals. But that evidence is scattered across files and systems, and nobody puts a number on it at the moment the bill goes out.
 
 ## What it does
 
@@ -44,9 +46,9 @@ A rolled-back odometer costs a leasing company twice. The car is under-billed fo
 Needs a Jira Service Management site where you are an admin. For the agent, the site needs Rovo (a site from `forge site provision` has it); everything else works without Rovo.
 
 1. **Install** from [this install link](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) and pick your site.
-2. **Load the demo.** Open the app's **Get started** page: in Jira's sidebar, **Apps → ⋯ → Manage apps → Take me there**, then on **Clockproof Desk** choose **⋯ → Get Started**.
+2. **Load the demo.** In Jira's sidebar, open **Apps → Clockproof Desk**.
     Pick any service space and press **Load demo returns**. Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all).
-3. **Open the blocker ticket** ("Return CP-DEMO-0003: blocker window in the signed history") and click **Mileage evidence** in the toolbar under the title. Expected verdicts:
+3. **Open the rollback ticket** ("Return CP-DEMO-0002: registry reading is higher than the return reading") and click **Mileage evidence** in the toolbar under the title. Expected verdicts:
 
    | Ticket | Verdict | Deciding finding |
    |---|---|---|
@@ -57,18 +59,23 @@ Needs a Jira Service Management site where you are an admin. For the agent, the 
    | CP-DEMO-0005 | CHAIN VOID (FORK) | Record 731 differs from the one the registry anchored |
    | CP-DEMO-0006 | CONSISTENT, NOT PROVEN | Readings agree; no signed history |
 
-4. **Edit a byte (optional).** Download `CP-DEMO-0001-history.cpx` from the SETTLED ticket, then run:
+4. **Type your own numbers.** Open CP-DEMO-0006 (CONSISTENT, NOT PROVEN; its inspection reading is 27,310 km) → **Mileage evidence → Edit return details**:
+   - Set **Return reading** to `26000` → **Save and verify**. The verdict flips to **ROLLBACK SUSPECTED**. The car is still within its 30,000 km allowance, so it bills nothing and says the reading must be corrected before resale.
+   - Set **Contract allowance** to `25000` → **Save and verify**. Now: *"Under-billed by at least 1,310 km × €0.12 = €157.20. Hold before remarketing."*
+
+   Any values work; the verdict and the money are recomputed from what you type.
+5. **Edit a byte (optional).** Download `CP-DEMO-0001-history.cpx` from the SETTLED ticket, then run:
    ```sh
    node -e "const fs=require('fs');const b=fs.readFileSync('CP-DEMO-0001-history.cpx');b[40+400*192+20]^=1;fs.writeFileSync('CP-DEMO-0001-edited.cpx',b)"
    ```
    Attach `CP-DEMO-0001-edited.cpx` to the same ticket and delete the original. The verdict turns CHAIN VOID with `record 400: signature invalid`.
-5. **Let the agent explain each new verdict (optional, needs Rovo).** Once per site, connect Automation to Rovo when Jira asks. Then in the project: Space settings → Automation → Create flow:
+6. **Let the agent explain each new verdict (optional, needs Rovo).** Once per site, connect Automation to Rovo when Jira asks. Then in the project: Space settings → Automation → Create flow:
    - Trigger **Field value changed**, field **Mileage verdict**.
    - Action **Use agent** → **Return Mileage Analyst**, prompt `Explain the mileage verdict on {{issue.key}}.`
    - Action **Comment on work item**, comment `{{agentResponse}}`, visibility internal, **untick "Prevent duplicates"**.
 
-   Change a return reading in the panel (Edit return details → Save and verify; on CP-DEMO-0006 try 26000). The verdict changes and an internal comment from the agent follows in about 10 seconds.
-6. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>".
+   Change a return reading as in step 4. The verdict changes and an internal comment from the agent follows in about 10 seconds.
+7. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>".
 
 ## How Forge and Rovo are used
 
@@ -77,7 +84,7 @@ Needs a Jira Service Management site where you are an admin. For the agent, the 
 | Fields | `jira:customField` ×6 | Vehicle, return reading, return date, allowance, rate, and the read-only verdict. They install with the app, so there is no field setup. |
 | Automatic check | `trigger` (issue created/updated, attachment created; `ignoreSelf`) | Runs the verifier. A fingerprint of the evidence and fields makes repeat events a no-op. |
 | Panel | `jira:issuePanel` (UI Kit) | Verdict, cash figure, findings, readings, draft decision, Re-verify, Edit return details |
-| Admin | `jira:adminPage` (Get started) | Demo loader, currency, enrolled vehicle keys |
+| Admin | `jira:adminPage` (Get started) + `jira:globalPage` (Apps menu) | Demo loader, currency, enrolled vehicle keys; admins only |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
 | Agent | `rovo:agent` + two read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record |
 | MCP | `rovo:mcp` | The same two read-only actions as tools for outside AI clients |
