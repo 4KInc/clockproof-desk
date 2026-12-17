@@ -1,6 +1,6 @@
 // App storage (Forge KVS): the desk's registry of enrolled vehicle keys, site settings,
 // and the last verification result per work item.
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 
 const ENROLLED = 'registry:enrolled';
 const SETTINGS = 'settings';
@@ -36,4 +36,18 @@ export async function getResult(issueId) {
 
 export async function saveResult(issueId, result) {
   await kvs.set(`result:${issueId}`, result);
+}
+
+// Every stored verification result (one per work item), for the returns overview.
+export async function listResults() {
+  const out = [];
+  let cursor;
+  do {
+    let q = kvs.query().where('key', WhereConditions.beginsWith('result:')).limit(100);
+    if (cursor) q = q.cursor(cursor);
+    const page = await q.getMany();
+    for (const r of page.results) out.push({ issueId: r.key.slice('result:'.length), ...r.value });
+    cursor = page.nextCursor;
+  } while (cursor && out.length < 1000);
+  return out;
 }

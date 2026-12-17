@@ -151,3 +151,24 @@ export async function addAttachment(issueIdOrKey, fileName, bytes, mimeType = 'a
     body: form,
   }), `attach ${fileName}`);
 }
+
+// Return tickets the acting user can see (asUser applies their own permissions).
+// Returns { [issueId]: { key, summary, status } } for work items that have a verdict.
+export async function visibleReturns() {
+  const ids = await fieldIdMap();
+  const cf = ids.verdict.replace('customfield_', '');
+  const out = {};
+  let nextPageToken;
+  do {
+    const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jql: `cf[${cf}] is not EMPTY ORDER BY updated DESC`, fields: ['summary', 'status'], maxResults: 100, nextPageToken }),
+    });
+    await ok(res, 'search returns');
+    const page = await res.json();
+    for (const i of page.issues || []) out[i.id] = { key: i.key, summary: i.fields.summary, status: i.fields.status?.name || '' };
+    nextPageToken = page.nextPageToken;
+  } while (nextPageToken && Object.keys(out).length < 1000);
+  return out;
+}

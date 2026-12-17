@@ -48,14 +48,23 @@ modules:
       render: native
       useAsGetStarted: true
 
-  # The same Get started screen, one click away in Jira's Apps menu.
+  # Apps → Clockproof Desk: the returns overview for the desk, plus Get started for admins.
   jira:globalPage:
     - key: start
       title: Clockproof Desk
-      resource: admin
+      resource: desk
       resolver:
         function: admin-resolver
       render: native
+
+  # A return cannot move on while the car is on hold. Admins add it to a transition such as
+  # Resolve or Release vehicle; the verdict's hold label then blocks that transition.
+  jira:workflowValidator:
+    - key: hold-validator
+      name: Clockproof hold blocks this transition
+      description: Stops the transition while Clockproof Desk has the vehicle on hold (rollback or blocker suspected).
+      expression: "!issue.labels.includes('clockproof-hold')"
+      errorMessage: "Clockproof Desk has this vehicle on hold: the mileage evidence suggests a rollback or a blocker. Resolve the hold before releasing the vehicle (see the Mileage evidence panel)."
 
   trigger:
     # New tickets, edits and new attachments. ignoreSelf stops the app's own writes looping.
@@ -79,9 +88,11 @@ modules:
         deterministic verifier; you never decide it and never change it.
 
         Always call verify-evidence with the work item key you were given (or
-        the one in context) before answering. Use explain-record only when a
-        finding names a record number and the user asks what that record
-        contains.
+        the one in context) before answering about one return. Use
+        explain-record only when a finding names a record number and the user
+        asks what that record contains. Use list-returns when asked about
+        several returns, the cars on hold or the total under-billed; then
+        answer with the work item keys and amounts exactly as listed.
 
         Answer only from what the actions return. If they do not say something,
         say "unknown". Never invent readings, dates, amounts or record numbers.
@@ -97,9 +108,11 @@ modules:
         - Explain the mileage verdict on this return.
         - Which record shows the problem?
         - What would settle this case?
+        - Which returns are on hold, and how much is under-billed?
       actions:
         - verify-evidence
         - explain-record
+        - list-returns
 
   action:
     - key: verify-evidence
@@ -143,12 +156,28 @@ modules:
           required: false
           description: The signed history file, if the work item has more than one.
 
+    - key: list-returns
+      name: List checked returns
+      function: list-returns-fn
+      actionVerb: GET
+      description: >
+        Lists the vehicle returns Clockproof Desk has checked that the caller
+        can see: each work item's verdict, whether the car is on hold, the
+        under-billed amount, plus the total under-billed. Read-only.
+      inputs:
+        onlyOnHold:
+          title: Only cars on hold
+          type: boolean
+          required: false
+          description: true (default) lists only returns on hold; false lists every checked return.
+
   rovo:mcp:
     - key: clockproof-mcp
       name: Clockproof Desk
       tools:
         - verify-evidence
         - explain-record
+        - list-returns
 
   function:
     - key: on-evidence-event
@@ -161,12 +190,16 @@ modules:
       handler: index.verifyEvidenceAction
     - key: explain-record-fn
       handler: index.explainRecordAction
+    - key: list-returns-fn
+      handler: index.listReturnsAction
 
 resources:
   - key: panel
     path: src/frontend/panel.jsx
   - key: admin
     path: src/frontend/admin.jsx
+  - key: desk
+    path: src/frontend/desk.jsx
 
 permissions:
   scopes:

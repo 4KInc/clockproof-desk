@@ -9,6 +9,7 @@ import { getResult, getSettings, saveSettings, getEnrolled } from './store.js';
 import { loadDemoCase, DEMO_CASE_COUNT } from './demo.js';
 import { parseBody, describe, REC, HDR, BODY } from './core/record.js';
 import { downloadAttachment } from './jira.js';
+import { returnsOverview } from './overview.js';
 
 // ---------------------------------------------------------------- trigger
 // Fires on work item created / updated and attachment created. ignoreSelf in the manifest
@@ -91,6 +92,12 @@ admin.define('loadDemoCase', async ({ payload, context }) => {
   return loadDemoCase(String(payload.projectId), Number(payload.index));
 });
 
+// The returns overview is for anyone on the desk: it lists only work items the viewer can see.
+admin.define('getOverview', async () => {
+  const [overview, isAdmin] = await Promise.all([returnsOverview(), isSiteAdmin()]);
+  return { ...overview, isAdmin };
+});
+
 export const adminResolver = admin.getDefinitions();
 
 // ---------------------------------------------------------------- Rovo actions (read-only)
@@ -143,5 +150,21 @@ export async function explainRecordAction(payload) {
     flags: r.flags,
     findingsAtThisRecord: findings,
     note: 'Raw record fields as stored in the file. Whether the record is trustworthy depends on the verdict findings, not on these fields alone.',
+  });
+}
+
+export async function listReturnsAction(payload) {
+  const o = await returnsOverview();
+  const onlyHeld = String(payload?.onlyOnHold ?? 'true') !== 'false';
+  const rows = (onlyHeld ? o.rows.filter((r) => r.hold) : o.rows).slice(0, 50);
+  return JSON.stringify({
+    returnsChecked: o.checked,
+    onHold: o.onHold,
+    underBilledTotal: o.underBilled.map((t) => t.amount),
+    returns: rows.map((r) => ({
+      workItem: r.key, vehicle: r.vin, verdict: r.verdict, onHold: r.hold,
+      underBilled: r.amount, underBilledKm: r.underBilledKm || null, cash: r.cashLine, status: r.status, checkedAt: r.checkedAt,
+    })),
+    note: 'Deterministic results from Clockproof Desk for work items the caller can see. Call verify-evidence on a work item for its findings.',
   });
 }
