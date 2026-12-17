@@ -12,13 +12,13 @@ const DESCRIPTION =
 export const DEMO_CASE_COUNT = data.cases.length;
 
 // One case per call: each takes about five seconds and a Forge function has 25.
-export async function loadDemoCase(projectId, index) {
+export async function loadDemoCase(projectId, index, reporterAccountId) {
   const c = data.cases[index];
   if (!c) throw new Error(`No demo case ${index}.`);
   const type = await pickIssueType(projectId);
   if (!type) throw new Error('This project has no work type the demo can use.');
   if (index === 0) await enroll(data.enrolled);
-  const issue = await createIssue(projectId, type.id, c.summary, DESCRIPTION);
+  const issue = await createIssue(projectId, type.id, c.summary, DESCRIPTION, reporterAccountId);
   for (const name of c.files) {
     const bytes = Uint8Array.from(Buffer.from(data.files[name], 'base64'));
     await addAttachment(issue.id, name, bytes, name.endsWith('.csv') ? 'text/csv' : 'application/octet-stream');

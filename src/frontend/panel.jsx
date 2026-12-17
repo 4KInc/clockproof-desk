@@ -64,6 +64,26 @@ function Details({ issue, onSaved }) {
   );
 }
 
+// Teamwork Graph: linked work and the reporter's other returns, with their verdicts.
+function GraphContext() {
+  const [g, setG] = useState(null);
+  useEffect(() => { invoke('getGraphContext').then(setG).catch((e) => setG({ error: e.message })); }, []);
+  if (!g) return <Spinner size="small" label="Reading Teamwork Graph" />;
+  if (g.error) return <Text><Em>{g.error}</Em></Text>;
+  const row = (x) => `${x.key || x.issueId}${x.verdict ? ` · ${x.verdict}` : ''}${x.amount ? ` · at least ${x.amount}` : ''}${x.status ? ` · ${x.status}` : ''}`;
+  return (
+    <Stack space="space.050">
+      {g.reporterReturns.length
+        ? <Text>{`${g.reporter?.name || 'The reporter'} raised ${g.reporterReturns.length} other checked return${g.reporterReturns.length === 1 ? '' : 's'}`}{g.onHold ? <Strong>{`, ${g.onHold} on hold`}</Strong> : null}{'.'}</Text>
+        : <Text>No other checked returns from this reporter.</Text>}
+      {g.reporterReturns.slice(0, 6).map((x) => <Text key={`r${x.issueId}`}>{row(x)}</Text>)}
+      {g.linked.length ? <Text><Strong>Linked work</Strong></Text> : null}
+      {g.linked.slice(0, 6).map((x) => <Text key={`l${x.issueId}`}>{`${row(x)}${x.summary ? ` · ${x.summary}` : ''}`}</Text>)}
+      <Text><Em>From Teamwork Graph, showing only what you can see. The verdict above does not depend on it.</Em></Text>
+    </Stack>
+  );
+}
+
 function App() {
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
@@ -123,7 +143,7 @@ function App() {
       </Inline>
 
       {r.cash?.line && (
-        <SectionMessage appearance={r.cash.underKm > 0 ? 'warning' : 'information'} title={r.cash.underKm > 0 ? `At least ${r.cash.amount} under-billed` : 'Resale risk'}>
+        <SectionMessage appearance={r.cash.underKm > 0 ? 'warning' : 'information'} title={r.cash.underKm > 0 ? `At least ${r.cash.amount} under-billed` : (r.cash.clerical ? 'Check the reading first' : 'Resale risk')}>
           <Text>{r.cash.line}</Text>
         </SectionMessage>
       )}
@@ -149,6 +169,9 @@ function App() {
       ))}
 
       {r.ignored?.length ? <Text><Em>Not used: {r.ignored.join(', ')}</Em></Text> : null}
+
+      <Heading as="h4">Across Jira</Heading>
+      <GraphContext />
 
       <Heading as="h4">Draft decision</Heading>
       <TextArea isReadOnly value={draftDecision(r)} resize="vertical" minimumRows={5} />

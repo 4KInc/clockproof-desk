@@ -207,6 +207,8 @@ permissions:
     - write:jira-work
     - read:jira-user
     - storage:app
+    - read:graph:issue:jira
+    - read:graph:user:atlassian
 
 app:
   rovo:

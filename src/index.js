@@ -10,6 +10,7 @@ import { loadDemoCase, DEMO_CASE_COUNT } from './demo.js';
 import { parseBody, describe, REC, HDR, BODY } from './core/record.js';
 import { downloadAttachment } from './jira.js';
 import { returnsOverview } from './overview.js';
+import { graphContext } from './graph.js';
 
 // ---------------------------------------------------------------- trigger
 // Fires on work item created / updated and attachment created. ignoreSelf in the manifest
@@ -57,6 +58,16 @@ panel.define('saveDetails', async ({ payload, context }) => {
   return verifyIssue(issueId, { force: true, reason: 'details saved' });
 });
 
+panel.define('getGraphContext', async ({ context }) => {
+  const issueId = await issueFromContext(context);
+  try {
+    return await graphContext(issueId, context.cloudId);
+  } catch (e) {
+    console.warn('graph context failed', e.message);
+    return { error: 'Teamwork Graph did not answer. The verdict above does not depend on it.' };
+  }
+});
+
 panel.define('reverify', async ({ context }) => {
   const issueId = await issueFromContext(context);
   return verifyIssue(issueId, { force: true, reason: 're-verify button' });
@@ -89,7 +100,7 @@ admin.define('saveSettings', async ({ payload, context }) => {
 
 admin.define('loadDemoCase', async ({ payload, context }) => {
   await requireAdmin(context);
-  return loadDemoCase(String(payload.projectId), Number(payload.index));
+  return loadDemoCase(String(payload.projectId), Number(payload.index), context.accountId);
 });
 
 // The returns overview is for anyone on the desk: it lists only work items the viewer can see.

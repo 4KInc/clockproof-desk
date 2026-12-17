@@ -78,6 +78,11 @@ export function GetStarted({ onLoaded }) {
       </Stack>
 
       <Stack space="space.100">
+        <Heading as="h3">4. Stop a held car being released (optional)</Heading>
+        <Text>In the project: Space settings → Workflows → Edit workflow. Pick the transition that releases a car (for example <Strong>Done</Strong> or <Strong>Resolve</Strong>) → Validate details → add <Strong>Clockproof hold blocks this transition</Strong> → Update workflow. While a return is ROLLBACK or BLOCKER SUSPECTED, that transition is refused with the reason.</Text>
+      </Stack>
+
+      <Stack space="space.100">
         <Heading as="h3">Enrolled vehicle keys</Heading>
         <Text>A signed history counts only if its key is enrolled for that vehicle. The registry also keeps the last record it anchored, so an older copy or a rewritten history is caught.</Text>
         {state.enrolled.length

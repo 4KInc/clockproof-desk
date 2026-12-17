@@ -126,19 +126,23 @@ export async function pickIssueType(projectId) {
   return prefer.map((n) => types.find((t) => t.name === n)).find(Boolean) || types[0];
 }
 
-export async function createIssue(projectId, issueTypeId, summary, descriptionText) {
-  const res = await ok(await jira(route`/rest/api/3/issue`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fields: {
-        project: { id: projectId },
-        issuetype: { id: issueTypeId },
-        summary,
-        description: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: descriptionText }] }] },
-      },
-    }),
-  }), 'create work item');
+// reporterAccountId: the person loading the demo, so the tickets read as theirs (and Teamwork
+// Graph links them to that person). If the project's create screen has no reporter field,
+// the ticket is created without it.
+export async function createIssue(projectId, issueTypeId, summary, descriptionText, reporterAccountId) {
+  const fields = {
+    project: { id: projectId },
+    issuetype: { id: issueTypeId },
+    summary,
+    description: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: descriptionText }] }] },
+  };
+  const post = (f) => jira(route`/rest/api/3/issue`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: f }) });
+  let res = reporterAccountId ? await post({ ...fields, reporter: { id: reporterAccountId } }) : await post(fields);
+  if (!res.ok && reporterAccountId) {
+    console.log('create with reporter failed, retrying without', res.status);
+    res = await post(fields);
+  }
+  await ok(res, 'create work item');
   return res.json();
 }
 
