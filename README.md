@@ -2,14 +2,15 @@
 
 When a leased car comes back, Clockproof Desk checks every piece of mileage evidence on the Jira Service Management return ticket, gives one verdict, and puts a cash figure on a rolled-back or blocked odometer before the car is billed or resold.
 
-**Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) · **Video:** TODO YouTube link · **Built on:** Atlassian Forge (Jira custom fields, issue panel, event trigger, Apps menu page, Rovo agent and actions, Rovo MCP) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
+**Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) · **Video:** TODO YouTube link · **Built on:** Atlassian Forge (Jira custom fields, issue panel, event trigger, workflow validator, Apps menu page, Rovo agent and actions, Rovo MCP, Teamwork Graph) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
 
 **Proof you can check:**
 - A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
+- **Tested on real data:** we ran the verifier on 2,018,611 real UK car histories (DVSA MOT open data). It flagged 0.17%, and a quarter of those matched data-entry slips (km/miles mix-ups, missing digits), so the app now holds those cars but shows no amount until the reading is checked. [Method and results](docs/real-data-backtest.md).
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 46 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 49 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -32,22 +33,26 @@ A rolled-back odometer costs a leasing company twice. The car is under-billed fo
 
 4. **The cash figure.** For a rollback or blocker: `under-billed km = max(0, true − allowance) − max(0, reported − allowance)`, times the contract rate. "True" is the highest distance the evidence proves, so the panel says "at least". Within the allowance it bills nothing and says the reading still needs correcting before resale. Money is computed in whole 1/10,000 units, never floats.
 5. **The Mileage evidence panel** on the ticket shows the verdict, the cash line, a "Why" table (each finding with its source file and record number), the readings timeline, the signed-history events, and a draft decision. It works on any Jira Service Management site, with or without Rovo.
-6. **The Return Mileage Analyst** (a Rovo agent) explains a verdict in plain English from the verifier's facts. It never decides or changes the verdict. An Automation rule runs it whenever the verdict changes and posts its explanation as an internal comment for a person to act on.
+6. **The Return Mileage Analyst** (a Rovo agent) explains a verdict in plain English from the verifier's facts. It never decides or changes the verdict. An Automation rule runs it whenever the verdict changes and posts its explanation as an internal comment for a person to act on. Ask it "Which returns are on hold?" and it lists them with the amounts.
+7. **Returns at risk** (Apps → Clockproof Desk): every checked return the viewer can see, with the total under-billed, the cars on hold and the hidden distance, largest first.
+8. **A held car cannot be released.** A workflow validator refuses the release transition (for example Done) while the car is on hold, with the reason.
+9. **Across Jira, from Teamwork Graph:** the panel shows the return's linked work and the other returns the same reporter raised, each with its verdict, so a customer with several suspect returns stands out.
 
 ## What is real, and what is not
 
-- **Real:** the verifier, the trigger, the fields, the panel, the cash figure, the agent and the Automation loop all run on a live Jira Service Management site. The verifier is a port of Clockproof's reference verifier and is tested against it.
+- **Real:** the verifier, the trigger, the fields, the panel, the cash figure, the overview, the release blocker, the Teamwork Graph context, the agent and the Automation loop all run on a live Jira Service Management site. The verifier is a port of Clockproof's reference verifier and is tested against it.
+- **Real data, offline:** the [backtest on 2.0 million UK MOT histories](docs/real-data-backtest.md) runs the same verdict code on public DVSA data (Open Government Licence v3.0). It is a script, not a live integration.
 - **Sample data:** all six demo returns. The signed histories are generated by `tools/make-demo.py` in the Clockproof record format with demo keys (not recorded on a car). Each was checked with the reference verifier when it was generated. The readings files use a made-up CSV format and come from no real provider. No live telematics or registry integration exists.
 - **Not built:** Assets integration, Marketplace listing, signed histories from production cars. A signed in-car history is where regulation may point next, not what cars produce today; that is why the app also works on ordinary readings files.
 - **AI's role is limited.** Rovo explains; it never sets the verdict, the field, the label or the money. Same evidence, same verdict, every time.
 
 ## Try it (judges)
 
-Needs a Jira Service Management site where you are an admin. For the agent, the site needs Rovo (a site from `forge site provision` has it); everything else works without Rovo.
+Needs a Jira Service Management site where you are an admin (Teamwork Graph permissions need an organization admin to approve the install). For the agent, the site needs Rovo (a site from `forge site provision` has it); everything else works without Rovo.
 
 1. **Install** from [this install link](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) and pick your site.
-2. **Load the demo.** In Jira's sidebar, open **Apps → Clockproof Desk** (or Jira settings → Apps → Clockproof Desk **Get started**; same page).
-    Pick any service space and press **Load demo returns**. Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all).
+2. **Load the demo.** In Jira's sidebar, open **Apps → Clockproof Desk** → **Get started** tab (also under Jira settings → Apps → Clockproof Desk).
+    Pick any service space and press **Load demo returns**. Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all). Then open the **Returns at risk** tab: at least €887.04 under-billed, 2 of 6 cars on hold.
 3. **Open the rollback ticket** ("Return CP-DEMO-0002: registry reading is higher than the return reading") and click **Mileage evidence** in the toolbar under the title. Expected verdicts:
 
    | Ticket | Verdict | Deciding finding |
@@ -75,7 +80,9 @@ Needs a Jira Service Management site where you are an admin. For the agent, the 
    - Action **Comment on work item**, comment `{{agentResponse}}`, visibility internal, **untick "Prevent duplicates"**.
 
    Change a return reading as in step 4. The verdict changes and an internal comment from the agent follows in about 10 seconds.
-7. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>".
+7. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>" or "Which returns are on hold, and how much is under-billed?".
+8. **Block the release (optional).** Space settings → Workflows → Edit workflow → the **Done** transition → Validate details → add **Clockproof hold blocks this transition** → Update workflow. Now try to move the rollback ticket to Done: Jira refuses, with the reason.
+9. **Across Jira.** On any demo ticket, the panel's *Across Jira* section lists your other checked returns from Teamwork Graph. New tickets can take a few minutes to appear in the graph.
 
 ## How Forge and Rovo are used
 
@@ -84,10 +91,13 @@ Needs a Jira Service Management site where you are an admin. For the agent, the 
 | Fields | `jira:customField` ×6 | Vehicle, return reading, return date, allowance, rate, and the read-only verdict. They install with the app, so there is no field setup. |
 | Automatic check | `trigger` (issue created/updated, attachment created; `ignoreSelf`) | Runs the verifier. A fingerprint of the evidence and fields makes repeat events a no-op. |
 | Panel | `jira:issuePanel` (UI Kit) | Verdict, cash figure, findings, readings, draft decision, Re-verify, Edit return details |
-| Admin | `jira:adminPage` (Get started) + `jira:globalPage` (Apps menu) | Demo loader, currency, enrolled vehicle keys; admins only |
+| Apps menu | `jira:globalPage` | Returns at risk for anyone on the desk (only work items they can see); Get started tab for admins |
+| Admin | `jira:adminPage` (Get started) | Demo loader, currency, enrolled vehicle keys; admins only |
+| Release blocker | `jira:workflowValidator` (Jira expression) | Refuses a release transition while the car has the hold label |
+| Context | Teamwork Graph API (`read:graph:issue:jira`, `read:graph:user:atlassian`) | Linked work and the reporter's other returns, asked as the user |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
-| Agent | `rovo:agent` + two read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record |
-| MCP | `rovo:mcp` | The same two read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction |
+| Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
+| MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction |
 
 The agent checks that the person asking can see the ticket (as that user) before it returns anything, and the work item key comes from the prompt or context, never from the model's own guess. The app calls no LLM itself.
 
@@ -115,7 +125,7 @@ The agent checks that the person asking can see the ticket (as that user) before
 
 ```sh
 npm install
-npm test                                  # 46 tests: verifier vectors, cash formula, verdicts
+npm test                                  # 49 tests: verifier vectors, cash formula, verdicts
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
 ```
