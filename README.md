@@ -97,7 +97,7 @@ Needs a Jira Service Management site where you are an admin (Teamwork Graph perm
 | Context | Teamwork Graph API (`read:graph:issue:jira`, `read:graph:user:atlassian`) | Linked work and the reporter's other returns, asked as the user |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
 | Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
-| MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction |
+| MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction. [`skills/clockproof-mileage/SKILL.md`](skills/clockproof-mileage/SKILL.md) tells an outside agent when to call each tool |
 
 The agent checks that the person asking can see the ticket (as that user) before it returns anything, and the work item key comes from the prompt or context, never from the model's own guess. The app calls no LLM itself.
 
