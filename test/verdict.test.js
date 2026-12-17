@@ -112,3 +112,27 @@ test('a garbage attachment does not crash the verifier', () => {
   assert.equal(r.verdict, VERDICTS.VOID);
   assert.ok(r.reasons.some((x) => x.code === 'UNREADABLE'));
 });
+
+// Data-entry slips found in the UK MOT backtest: hold, but no amount until the reading is checked.
+const readingsFile = (rows) => ({ name: 'r.csv', text: `date,odometer_km,tier,source\n${rows.join('\n')}` });
+test('km/miles mix-up: hold, no cash figure', () => {
+  const r = evaluate({ returnReading: { km: 37280, date: '2026-10-01' }, allowanceKm: 30000, rate: '0.12', currency: 'EUR',
+    readingFiles: [readingsFile(['2026-03-01,60000,B,Registry'])] });
+  assert.equal(r.verdict, VERDICTS.ROLLBACK);
+  assert.equal(r.reasons.find((x) => x.code === 'ROLLBACK').pattern, 'UNIT MIX-UP');
+  assert.equal(r.cash.amount, null);
+  assert.match(r.cash.line, /km\/miles mix-up/);
+  assert.match(r.nextStep, /check the reading/i);
+});
+test('missing digit: hold, no cash figure', () => {
+  const r = evaluate({ returnReading: { km: 4520, date: '2026-10-01' }, allowanceKm: 30000, rate: '0.12', currency: 'EUR',
+    readingFiles: [readingsFile(['2026-03-01,41200,C,Inspection'])] });
+  assert.equal(r.reasons.find((x) => x.code === 'ROLLBACK').pattern, 'MISSING DIGIT');
+  assert.equal(r.cash.amount, null);
+});
+test('an ordinary drop still gets its cash figure', () => {
+  const r = evaluate({ returnReading: { km: 43210, date: '2026-10-01' }, allowanceKm: 40000, rate: '0.12', currency: 'EUR',
+    readingFiles: [readingsFile(['2026-09-28,46390,B,Registry'])] });
+  assert.equal(r.reasons.find((x) => x.code === 'ROLLBACK').pattern, undefined);
+  assert.equal(r.cash.amount, '€381.60');
+});

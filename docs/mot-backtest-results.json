@@ -1,0 +1,139 @@
+{
+  "source": "DVSA anonymised MOT tests and results (2024 and 2025 extracts, March files). Contains public sector information licensed under the Open Government Licence v3.0.",
+  "rowsRead": {
+    "prev": 4052394,
+    "cur": 4199270
+  },
+  "carsPrev": 3149042,
+  "carsCur": 3247837,
+  "linkMismatches": 0,
+  "pairs": 2018611,
+  "verdicts": {
+    "CONSISTENT, NOT PROVEN": 2015179,
+    "ROLLBACK SUSPECTED": 2941,
+    "ROLLBACK SUSPECTED (data-entry pattern, no amount)": 491
+  },
+  "drops": 3432,
+  "dropRate": 0.0017001789844601064,
+  "byClass": {
+    "token reading under 1,000": 30,
+    "drop of 1,000+ miles, other": 2176,
+    "missing digit": 523,
+    "drop under 1,000 miles": 332,
+    "km/miles mix-up (earlier reading in km)": 371
+  },
+  "bySize": {
+    "1-100": 83,
+    "100-1000": 249,
+    "1000-5000": 590,
+    "5000-20000": 1021,
+    "20000-+": 1489
+  },
+  "examples": [
+    {
+      "prev": 100244,
+      "cur": 1289,
+      "gap": 379,
+      "make": "MG",
+      "first": "1972-08-01"
+    },
+    {
+      "prev": 9303,
+      "cur": 3978,
+      "gap": 365,
+      "make": "HONDA",
+      "first": "2016-03-11"
+    },
+    {
+      "prev": 20964,
+      "cur": 12499,
+      "gap": 364,
+      "make": "HYUNDAI",
+      "first": "2017-03-16"
+    },
+    {
+      "prev": 50265,
+      "cur": 20193,
+      "gap": 363,
+      "make": "AUDI",
+      "first": "2018-03-23"
+    },
+    {
+      "prev": 22524,
+      "cur": 20861,
+      "gap": 385,
+      "make": "MERCEDES-BENZ",
+      "first": "2020-11-27"
+    },
+    {
+      "prev": 28041,
+      "cur": 20925,
+      "gap": 371,
+      "make": "BMW",
+      "first": "2018-06-29"
+    },
+    {
+      "prev": 28934,
+      "cur": 22118,
+      "gap": 368,
+      "make": "FIAT",
+      "first": "2020-03-12"
+    },
+    {
+      "prev": 30129,
+      "cur": 23000,
+      "gap": 362,
+      "make": "VAUXHALL",
+      "first": "2019-03-22"
+    },
+    {
+      "prev": 30447,
+      "cur": 23199,
+      "gap": 360,
+      "make": "AUDI",
+      "first": "2011-09-23"
+    },
+    {
+      "prev": 60759,
+      "cur": 23747,
+      "gap": 345,
+      "make": "CITROEN",
+      "first": "2011-12-30"
+    },
+    {
+      "prev": 32213,
+      "cur": 23955,
+      "gap": 353,
+      "make": "SKODA",
+      "first": "2019-11-30"
+    },
+    {
+      "prev": 36056,
+      "cur": 24186,
+      "gap": 365,
+      "make": "VAUXHALL",
+      "first": "2020-05-18"
+    },
+    {
+      "prev": 29164,
+      "cur": 24209,
+      "gap": 365,
+      "make": "VAUXHALL",
+      "first": "2018-09-27"
+    },
+    {
+      "prev": 32129,
+      "cur": 25231,
+      "gap": 363,
+      "make": "MERCEDES-BENZ",
+      "first": "2019-02-18"
+    },
+    {
+      "prev": 29076,
+      "cur": 25475,
+      "gap": 360,
+      "make": "MERCEDES-BENZ",
+      "first": "2021-05-22"
+    }
+  ]
+}
