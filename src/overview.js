@@ -9,7 +9,8 @@ const HOLD = new Set([VERDICTS.ROLLBACK, VERDICTS.BLOCKER]);
 const ORDER = [VERDICTS.ROLLBACK, VERDICTS.BLOCKER, VERDICTS.VOID, VERDICTS.INSUFFICIENT, VERDICTS.CONSISTENT, VERDICTS.SETTLED];
 
 export async function returnsOverview() {
-  const [results, visible] = await Promise.all([listResults(), visibleReturns()]);
+  const results = (await listResults()).filter((r) => r.verdict);
+  const visible = await visibleReturns(results.map((r) => r.issueId));
   const rows = results
     .filter((r) => visible[r.issueId] && r.verdict)
     .map((r) => ({

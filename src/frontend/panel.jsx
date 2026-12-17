@@ -7,15 +7,8 @@ import ForgeReconciler, {
   Spinner, Stack, Strong, Text, TextArea, Textfield, Em,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { LOZENGE, meaningOf } from './verdicts.js';
 
-const LOZENGE = {
-  'SETTLED': 'success',
-  'ROLLBACK SUSPECTED': 'removed',
-  'BLOCKER SUSPECTED': 'removed',
-  'CHAIN VOID': 'moved',
-  'CONSISTENT, NOT PROVEN': 'inprogress',
-  'INSUFFICIENT EVIDENCE': 'default',
-};
 const TIER = { A: 'A · signed', B: 'B · trusted', C: 'C · document', R: 'Return' };
 // Spelled-out month so no reader confuses day and month: "7 Dec 2026, 08:13 UTC".
 const checkedLabel = (iso) => new Intl.DateTimeFormat('en-GB', {
@@ -89,6 +82,8 @@ function App() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [showDraft, setShowDraft] = useState(false);
+  const [showChain, setShowChain] = useState(false);
 
   const load = async () => {
     try { setState(await invoke('getState')); } catch (e) { setError(e.message); }
@@ -120,8 +115,7 @@ function App() {
     key: `r${i}`,
     cells: [
       { key: 'c', content: <Strong>{x.code}</Strong> },
-      { key: 't', content: TIER[x.tier] || x.tier },
-      { key: 's', content: `${x.file || x.source}${x.seq !== undefined ? ` · record ${x.seq}` : ''}` },
+      { key: 's', content: <Stack><Text>{`${x.file || x.source}${x.seq !== undefined ? ` · record ${x.seq}` : ''}`}</Text><Text><Em>{TIER[x.tier] || x.tier}</Em></Text></Stack> },
       { key: 'd', content: x.detail },
     ],
   }));
@@ -137,10 +131,13 @@ function App() {
 
   return (
     <Stack space="space.200">
-      <Inline space="space.100" alignBlock="center">
-        <Lozenge appearance={LOZENGE[r.verdict] || 'default'} isBold>{r.verdict}</Lozenge>
-        <Text><Em>{r.nextStep}</Em></Text>
-      </Inline>
+      <Stack space="space.050">
+        <Inline space="space.100" alignBlock="center">
+          <Lozenge appearance={LOZENGE[r.verdict] || 'default'} isBold>{r.verdict}</Lozenge>
+          <Text>{meaningOf(r.verdict, r.cash?.clerical)}</Text>
+        </Inline>
+        <Text><Strong>Next step:</Strong> {r.nextStep}</Text>
+      </Stack>
 
       {r.cash?.line && (
         <SectionMessage appearance={r.cash.underKm > 0 ? 'warning' : 'information'} title={r.cash.underKm > 0 ? `At least ${r.cash.amount} under-billed` : (r.cash.clerical ? 'Check the reading first' : 'Resale risk')}>
@@ -153,13 +150,16 @@ function App() {
 
       <Heading as="h4">Why</Heading>
       {reasonRows.length
-        ? <DynamicTable head={{ cells: [{ key: 'c', content: 'Finding' }, { key: 't', content: 'Tier' }, { key: 's', content: 'Source' }, { key: 'd', content: 'Detail' }] }} rows={reasonRows} />
+        ? <DynamicTable head={{ cells: [{ key: 'c', content: 'Finding', width: 22 }, { key: 's', content: 'Source', width: 30 }, { key: 'd', content: 'Detail', width: 48 }] }} rows={reasonRows} />
         : <Text>All readings agree. Nothing was found that contradicts the return reading.</Text>}
 
       <Heading as="h4">Readings</Heading>
       <DynamicTable head={{ cells: [{ key: 'd', content: 'Date' }, { key: 'k', content: 'km' }, { key: 't', content: 'Tier' }, { key: 's', content: 'Source' }] }} rows={readingRows} />
 
-      {(r.chains || []).filter((c) => c.events?.length).map((c) => (
+      {(r.chains || []).some((c) => c.events?.length) ? (
+        <Inline><Button appearance="subtle" onClick={() => setShowChain(!showChain)}>{showChain ? 'Hide signed history records' : 'Show signed history records'}</Button></Inline>
+      ) : null}
+      {showChain && (r.chains || []).filter((c) => c.events?.length).map((c) => (
         <Stack key={c.source} space="space.050">
           <Heading as="h5">Signed history {c.source}: {c.status}, {c.records} records</Heading>
           {c.events.filter((e) => e.type !== 'GENESIS').slice(0, 8).map((e) => (
@@ -173,13 +173,12 @@ function App() {
       <Heading as="h4">Across Jira</Heading>
       <GraphContext />
 
-      <Heading as="h4">Draft decision</Heading>
-      <TextArea isReadOnly value={draftDecision(r)} resize="vertical" minimumRows={5} />
-
-      <Inline space="space.100">
+      <Inline space="space.100" shouldWrap>
+        <Button onClick={() => setShowDraft(!showDraft)}>{showDraft ? 'Hide draft decision' : 'Draft decision'}</Button>
         <Button onClick={reverify} isDisabled={busy}>{busy ? 'Checking…' : 'Re-verify'}</Button>
         <Button appearance="subtle" onClick={() => setEditing(!editing)}>{editing ? 'Close details' : 'Edit return details'}</Button>
       </Inline>
+      {showDraft && <TextArea isReadOnly value={draftDecision(r)} resize="vertical" minimumRows={6} />}
       {editing && <Details issue={issue} onSaved={() => { setEditing(false); load(); }} />}
       <Text><Em>Checked {checkedLabel(r.checkedAt)} · same evidence, same verdict, every time.</Em></Text>
     </Stack>

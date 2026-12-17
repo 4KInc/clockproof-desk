@@ -5,15 +5,8 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { GetStarted } from './getStarted.jsx';
+import { LOZENGE, MEANING } from './verdicts.js';
 
-const LOZENGE = {
-  'SETTLED': 'success',
-  'ROLLBACK SUSPECTED': 'removed',
-  'BLOCKER SUSPECTED': 'removed',
-  'CHAIN VOID': 'moved',
-  'CONSISTENT, NOT PROVEN': 'inprogress',
-  'INSUFFICIENT EVIDENCE': 'default',
-};
 const km = (n) => new Intl.NumberFormat('en-GB').format(n);
 const when = (iso) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '');
 
@@ -33,9 +26,14 @@ function Overview({ data }) {
         <Stack><Text>Cars on hold</Text><Heading as="h2">{`${data.onHold} of ${data.checked}`}</Heading></Stack>
         <Stack><Text>Hidden distance on held cars</Text><Heading as="h2">{`${km(data.hiddenKm)} km`}</Heading></Stack>
       </Inline>
-      <Inline space="space.100" shouldWrap>
-        {Object.entries(data.counts).filter(([, n]) => n).map(([v, n]) => <Lozenge key={v} appearance={LOZENGE[v]}>{`${v} · ${n}`}</Lozenge>)}
-      </Inline>
+      <Stack space="space.050">
+        {Object.entries(data.counts).filter(([, n]) => n).map(([v, n]) => (
+          <Inline key={v} space="space.100" alignBlock="center">
+            <Lozenge appearance={LOZENGE[v]}>{`${v} · ${n}`}</Lozenge>
+            <Text>{MEANING[v]}</Text>
+          </Inline>
+        ))}
+      </Stack>
       <DynamicTable
         head={{ cells: [
           { key: 't', content: 'Return' }, { key: 'v', content: 'Verdict' }, { key: 'm', content: 'Under-billed' },
