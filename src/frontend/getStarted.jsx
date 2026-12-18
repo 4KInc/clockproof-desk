@@ -2,9 +2,12 @@
 // Used by the admin page and by the Get started tab of the Apps menu page.
 import React, { useEffect, useState } from 'react';
 import {
-  Button, DynamicTable, Heading, Inline, Label, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em,
+  Box, Button, DynamicTable, Heading, Inline, Label, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+
+// Wide enough for "Project name (KEY) · service" on one line.
+const PICKER = xcss({ width: '360px', maxWidth: '100%' });
 
 export function GetStarted({ onLoaded }) {
   const [state, setState] = useState(null);
@@ -50,7 +53,7 @@ export function GetStarted({ onLoaded }) {
         <Heading as="h3">1. Load the demo returns</Heading>
         <Text>Creates six return tickets in the project you pick, with sample evidence attached. <Em>All of it is sample data.</Em></Text>
         <Inline space="space.100" alignBlock="end">
-          <Stack><Label labelFor="p">Project</Label><Select inputId="p" options={options} value={project} onChange={setProject} placeholder="Pick a project" /></Stack>
+          <Box xcss={PICKER}><Stack><Label labelFor="p">Project</Label><Select inputId="p" options={options} value={project} onChange={setProject} placeholder="Pick a project" /></Stack></Box>
           <Button appearance="primary" isDisabled={!project || loading} onClick={load}>{loading ? `Loading ${(loaded?.length || 0) + 1} of ${state.demoCount}…` : 'Load demo returns'}</Button>
         </Inline>
         {loaded && (
