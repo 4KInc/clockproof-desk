@@ -176,7 +176,7 @@ function App() {
       <Inline space="space.100" shouldWrap>
         <Button onClick={() => setShowDraft(!showDraft)}>{showDraft ? 'Hide draft decision' : 'Draft decision'}</Button>
         <Button onClick={reverify} isDisabled={busy}>{busy ? 'Checking…' : 'Re-verify'}</Button>
-        <Button appearance="subtle" onClick={() => setEditing(!editing)}>{editing ? 'Close details' : 'Edit return details'}</Button>
+        {state.canEdit && <Button appearance="subtle" onClick={() => setEditing(!editing)}>{editing ? 'Close details' : 'Edit return details'}</Button>}
       </Inline>
       {showDraft && <TextArea isReadOnly value={draftDecision(r)} resize="vertical" minimumRows={6} />}
       {editing && <Details issue={issue} onSaved={() => { setEditing(false); load(); }} />}

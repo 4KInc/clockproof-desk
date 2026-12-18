@@ -107,6 +107,18 @@ export async function canBrowse(issueIdOrKey) {
   }
 }
 
+// Whether the current user may edit this work item (checked as the user, before the app writes).
+export async function canEdit(issueId) {
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=EDIT_ISSUES`);
+    if (!res.ok) return false;
+    return Boolean((await res.json()).permissions?.EDIT_ISSUES?.havePermission);
+  } catch (e) {
+    console.log('asUser edit check failed', e.message);
+    return false;
+  }
+}
+
 export async function isSiteAdmin() {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
   if (!res.ok) return false;

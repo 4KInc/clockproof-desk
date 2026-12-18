@@ -136,3 +136,29 @@ test('an ordinary drop still gets its cash figure', () => {
   assert.equal(r.reasons.find((x) => x.code === 'ROLLBACK').pattern, undefined);
   assert.equal(r.cash.amount, '€381.60');
 });
+
+// Fixes from the pre-submission code review.
+test('a return reading above the signed odometer is not SETTLED', () => {
+  const r = evaluate(inputFor(byKey.settled, { returnReading: { km: 60000, date: byKey.settled.returnDate } }));
+  assert.equal(r.verdict, VERDICTS.CONSISTENT);
+  assert.ok(r.reasons.some((x) => x.code === 'SIGNED BELOW RETURN'));
+  assert.match(r.nextStep, /Bill on the return reading/);
+});
+test('a ticket with no vehicle cannot be settled by an enrolled history', () => {
+  const r = evaluate(inputFor(byKey.settled, { vin: null }));
+  assert.equal(r.verdict, VERDICTS.VOID);
+  assert.match(r.reasons.find((x) => x.code === 'UNKNOWN KEY').detail, /names no vehicle/);
+});
+test('blank, malformed and impossible readings are rejected, not read as 0 km', () => {
+  const r = evaluate({ returnReading: { km: 40000, date: '2026-10-01' }, allowanceKm: 30000, rate: '0.12', currency: 'EUR',
+    readingFiles: [readingsFile(['2026-02-01,35000,B,Registry', '2026-03-01,,B,Blank', '2026-13-45,1000,B,Bad date', '2026-04-01,0x10000,B,Hex', '2026-05-01,1e5,B,Exponent'])] });
+  assert.equal(r.verdict, VERDICTS.CONSISTENT);
+  assert.equal(r.reasons.filter((x) => x.code === 'UNREADABLE').length, 4);
+  assert.equal(r.timeline.filter((x) => x.tier === 'B').length, 1);
+});
+test('a data-entry slip adds no hidden distance', () => {
+  const r = evaluate({ returnReading: { km: 50000, date: '2026-10-01' }, allowanceKm: 30000, rate: '0.12', currency: 'EUR',
+    readingFiles: [readingsFile(['2026-03-01,80467,B,Registry'])] });
+  assert.equal(r.cash.clerical, true);
+  assert.equal(r.cash.hiddenKm, 0);
+});

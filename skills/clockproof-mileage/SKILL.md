@@ -28,11 +28,11 @@ Call `explain-record` only for a record number that a finding actually names.
 
 | Verdict | Meaning |
 |---|---|
-| SETTLED | A signed odometer history verifies and every other reading agrees |
+| SETTLED | A signed odometer history verifies, matches the return reading, and every other reading agrees |
 | ROLLBACK SUSPECTED | A trusted or documented reading before the return is higher than the return reading (car on hold) |
 | BLOCKER SUSPECTED | The car's signed history shows one wheel sensor stopped while the other kept counting (car on hold) |
 | CHAIN VOID | The signed file was edited, rewritten after anchoring, or signed by a key not enrolled for this car |
-| CONSISTENT, NOT PROVEN | Readings agree, but there is no signed history; this is not proof |
+| CONSISTENT, NOT PROVEN | Readings agree, but there is no signed history or it stops short of the return reading; this is not proof |
 | INSUFFICIENT EVIDENCE | No return reading, or nothing to compare it with |
 
 ## Rules

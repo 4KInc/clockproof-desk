@@ -28,8 +28,8 @@ export const NEXT_STEP = {
 const MAX_KM_PER_DAY = 1500;
 
 // Drops that match a data-entry slip rather than a rolled-back odometer. Found by running this
-// verifier on 2.0 million real UK MOT histories (DVSA open data): about a quarter of the drops
-// it flagged had one of these shapes. They keep the hold but get no cash figure until checked.
+// verifier on 2.0 million real UK MOT histories (DVSA open data): this rule matches 491 of the
+// 3,432 drops it flagged (about 1 in 7). They keep the hold but get no cash figure until checked.
 export function clericalPattern(high, low) {
   if (!(high > 0 && low > 0)) return null;
   const ratio = high / low;
@@ -53,10 +53,13 @@ export function checkChain({ name, data }, { vin, enrolled }) {
   const base = { source: name, tier: 'A' };
   if (!keyHex) return { ...base, status: 'TAMPERED', reasons: [{ code: 'TAMPERED', tier: 'A', source: name, detail: 'Not a Clockproof export (bad header).' }] };
   const entry = enrolled?.[keyHex];
-  if (!entry || (vin && entry.vin && entry.vin !== vin)) {
+  // A signed history only counts for the car its key is enrolled for, so the ticket must name that car.
+  if (!entry || !vin || (entry.vin && entry.vin !== vin)) {
     const detail = !entry
       ? `Signed with key ${keyHex.slice(0, 16)}…, which is not enrolled for any vehicle.`
-      : `Signed with the key enrolled for ${entry.vin}, not for ${vin}.`;
+      : !vin
+        ? `Signed with the key enrolled for ${entry.vin}, but this ticket names no vehicle, so the history cannot be matched to it.`
+        : `Signed with the key enrolled for ${entry.vin}, not for ${vin}.`;
     return { ...base, status: 'UNKNOWN KEY', reasons: [{ code: 'UNKNOWN KEY', tier: 'A', source: name, detail }] };
   }
   let result;
@@ -146,6 +149,10 @@ export function evaluate(input) {
       }
     }
     for (const c of verified) {
+      if (c.km < ret.km - KM_TOLERANCE) {
+        reasons.push({ code: 'SIGNED BELOW RETURN', tier: 'A', source: c.source, seq: c.lastSeq,
+          detail: `The signed odometer ends at ${fmt(c.km)} km, below the return reading of ${fmt(ret.km)} km: the signed history does not cover the last ${fmt(ret.km - c.km)} km.` });
+      }
       if (c.km > ret.km + KM_TOLERANCE) {
         rollback.push({ code: 'ROLLBACK', tier: 'A', source: c.source, seq: c.lastSeq,
           detail: `The car's signed odometer reads ${fmt(c.km)} km, higher than the return reading of ${fmt(ret.km)} km.` });
@@ -185,8 +192,11 @@ export function evaluate(input) {
     verdict = VERDICTS.BLOCKER;
   } else if (rollback.length || olderCopy.length) {
     verdict = VERDICTS.ROLLBACK;
-  } else if (verified.length && !voided.length) {
+  } else if (verified.length && !voided.length && !verified.some((c) => c.km < ret.km - KM_TOLERANCE)) {
     verdict = VERDICTS.SETTLED;
+  } else if (verified.length && !voided.length) {
+    // The signed history agrees as far as it goes but stops short of the return reading.
+    verdict = VERDICTS.CONSISTENT;
   } else if (voided.length) {
     verdict = VERDICTS.VOID;
   } else if (readings.some((r) => !ret.date || r.date <= ret.date)) {
@@ -200,11 +210,14 @@ export function evaluate(input) {
     : null;
   // Every rollback finding looks like a data-entry slip: hold, but bill nothing until checked.
   let nextStep = NEXT_STEP[verdict];
+  if (verdict === VERDICTS.CONSISTENT && verified.length) {
+    nextStep = 'Bill on the return reading: the signed history agrees but stops short of it, so the last stretch is not proven.';
+  }
   const clerical = verdict === VERDICTS.ROLLBACK && !olderCopy.length && rollback.length && rollback.every((x) => x.pattern);
   if (clerical) {
     const kinds = [...new Set(rollback.map((x) => (x.pattern === 'UNIT MIX-UP' ? 'a km/miles mix-up' : 'a missing digit')))].join(' or ');
     const line = `Check the reading before billing: the drop matches ${kinds}. No amount until the reading is confirmed.`;
-    cash = cash ? { ...cash, underKm: 0, amountUnits: 0, amount: null, line, clerical: true } : { underKm: 0, hiddenKm: 0, amountUnits: 0, amount: null, line, clerical: true };
+    cash = cash ? { ...cash, underKm: 0, hiddenKm: 0, amountUnits: 0, amount: null, line, clerical: true } : { underKm: 0, hiddenKm: 0, amountUnits: 0, amount: null, line, clerical: true };
     nextStep = 'Hold the car and check the reading against its source record: the drop matches a data-entry slip. Correct the reading, then re-verify.';
   }
 

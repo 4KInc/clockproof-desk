@@ -12,7 +12,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const EVIDENCE = /\.(cpx|bin|csv)$/i;
 
 export function isReturnTicket(issue) {
-  return issue.returnKm !== null || issue.vin || issue.attachments.some((a) => EVIDENCE.test(a.name));
+  // A return names the car or its return reading; a file attached to any other work item is ignored.
+  return issue.returnKm !== null || Boolean(issue.vin);
 }
 
 // A fingerprint of everything the verdict depends on. Same fingerprint, same verdict.
@@ -74,9 +75,11 @@ export async function verifyIssue(issueIdOrKey, { force = false, reason = 'event
     fingerprint: fp,
     checkedAt: new Date().toISOString(),
   };
-  await saveResult(issue.id, stored);
+  // Write the verdict and the hold to the work item first: the result (and its fingerprint) is
+  // stored only once they succeed, so a failed write is retried on the next event.
   if (issue.verdict !== result.verdict) await writeFields(issue.id, { verdict: result.verdict });
   await setHoldLabel(issue, [VERDICTS.ROLLBACK, VERDICTS.BLOCKER].includes(result.verdict));
+  await saveResult(issue.id, stored);
   console.log('VERIFIED', issue.key, result.verdict, reason, fp);
   return stored;
 }

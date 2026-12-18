@@ -21,6 +21,8 @@ The app also writes back to Jira: the read-only *Mileage verdict* field and the 
 
 The app does not store Atlassian account IDs, names or email addresses, and it does not track usage.
 
+When the issue panel is open, the app reads from Teamwork Graph, as the viewing user, the work item's linked work, its reporter (name and account ID) and that reporter's other work items, and shows the reporter's name in the panel. None of this is stored.
+
 ## Where data goes
 
 Nowhere outside Atlassian. The app has no external network access (no egress), calls no third-party services, and calls no AI model itself. The optional Return Mileage Analyst runs on Atlassian Rovo, under your site's Rovo settings and Atlassian's own terms. It reads results through the app's read-only actions and changes nothing.

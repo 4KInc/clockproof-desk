@@ -4,10 +4,11 @@ import ResolverModule from '@forge/resolver';
 // @forge/resolver is CommonJS; with "type": "module" the bundler hands us the module object.
 const Resolver = ResolverModule.default ?? ResolverModule;
 import { verifyIssue, factsFor } from './verify.js';
-import { readIssue, writeFields, canBrowse, isSiteAdmin, listProjects } from './jira.js';
+import { readIssue, writeFields, canBrowse, canEdit, isSiteAdmin, listProjects } from './jira.js';
 import { getResult, getSettings, saveSettings, getEnrolled } from './store.js';
 import { loadDemoCase, DEMO_CASE_COUNT } from './demo.js';
 import { parseBody, describe, REC, HDR, BODY } from './core/record.js';
+import { embeddedKeyOf } from './core/chain.js';
 import { downloadAttachment } from './jira.js';
 import { returnsOverview } from './overview.js';
 import { graphContext } from './graph.js';
@@ -37,12 +38,14 @@ async function issueFromContext(context) {
 
 panel.define('getState', async ({ context }) => {
   const issueId = await issueFromContext(context);
-  const [issue, result, settings] = await Promise.all([readIssue(issueId), getResult(issueId), getSettings()]);
-  return { issue, result, currency: settings.currency };
+  const [issue, result, settings, editable] = await Promise.all([readIssue(issueId), getResult(issueId), getSettings(), canEdit(issueId)]);
+  return { issue, result, currency: settings.currency, canEdit: editable };
 });
 
 panel.define('saveDetails', async ({ payload, context }) => {
   const issueId = await issueFromContext(context);
+  // The fields are written as the app, so check first that this user may edit the work item.
+  if (!(await canEdit(issueId))) throw new Error('You do not have permission to edit this work item.');
   const n = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
   const values = {
     vin: payload.vin ? String(payload.vin).trim().toUpperCase() : null,
@@ -118,21 +121,23 @@ export const adminResolver = admin.getDefinitions();
 async function issueForAction(payload) {
   const key = String(payload.issueKey || payload.context?.jira?.issueKey || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(key)) return { error: 'Give a work item key such as CLSD-12.' };
-  let issue;
+  // Check access as the user first, and give one answer for "missing" and "not allowed", so the
+  // actions never reveal whether a work item the caller cannot see exists.
+  const denied = { error: `Work item ${key} was not found, or you cannot view it. If you can, open the Mileage evidence panel on any ticket once and allow access.` };
+  if (!(await canBrowse(key))) return denied;
   try {
-    issue = await readIssue(key);
+    return { issue: await readIssue(key) };
   } catch {
-    return { error: `Work item ${key} was not found.` };
+    return denied;
   }
-  if (!(await canBrowse(issue.id))) return { error: `You cannot view ${key}, or the app needs your permission first: open the Mileage evidence panel on any ticket once and allow access.` };
-  return { issue };
 }
 
 export async function verifyEvidenceAction(payload) {
   const { issue, error } = await issueForAction(payload);
   if (error) return error;
-  const stored = (await getResult(issue.id)) || (await verifyIssue(issue.id, { reason: 'rovo action' }));
-  if (stored.skipped) return `${issue.key} has no return details or mileage evidence attached.`;
+  // Read-only: report the stored result; never run a check (which would write) on the caller's behalf.
+  const stored = await getResult(issue.id);
+  if (!stored || stored.skipped) return `${issue.key} has not been checked by Clockproof Desk: it has no return details, or no one has opened its Mileage evidence panel yet.`;
   return JSON.stringify(factsFor(stored));
 }
 
@@ -143,22 +148,33 @@ export async function explainRecordAction(payload) {
   if (!Number.isInteger(seq) || seq < 0) return 'Give a record number (0 or more).';
   const files = issue.attachments.filter((a) => /\.(cpx|bin)$/i.test(a.name) && (!payload.file || a.name === payload.file));
   if (!files.length) return `${issue.key} has no signed history attached${payload.file ? ` named ${payload.file}` : ''}.`;
-  const bytes = await downloadAttachment(files[0].id);
-  const off = HDR + seq * REC;
-  if (bytes.length < off + REC) return `${files[0].name} has no record ${seq}.`;
-  const body = bytes.subarray(off, off + BODY);
-  const r = parseBody(body, bytes.subarray(off + BODY, off + REC));
   const stored = await getResult(issue.id);
-  const findings = (stored?.reasons || []).filter((x) => x.seq === seq && (x.source === files[0].name));
+  // With several files and none named, prefer the one whose findings cite this record.
+  const file = files.find((f) => (stored?.reasons || []).some((x) => x.seq === seq && x.source === f.name)) || files[0];
+  if (file.size > 5 * 1024 * 1024) return `${file.name} is larger than 5 MB, so it is not read.`;
+  const bytes = await downloadAttachment(file.id);
+  if (!embeddedKeyOf(bytes)) return `${file.name} is not a Clockproof signed history.`;
+  const off = HDR + seq * REC;
+  if (bytes.length < off + REC) return `${file.name} has no record ${seq}.`;
+  let r;
+  let detail;
+  try {
+    r = parseBody(bytes.subarray(off, off + BODY), bytes.subarray(off + BODY, off + REC));
+    detail = describe(r);
+  } catch {
+    return `Record ${seq} of ${file.name} cannot be read.`;
+  }
+  const num = (v) => (typeof v === 'bigint' ? Number(v) : v);
+  const findings = (stored?.reasons || []).filter((x) => x.seq === seq && x.source === file.name);
   return JSON.stringify({
-    file: files[0].name,
+    file: file.name,
     record: seq,
     type: r.name,
-    detail: describe(r),
-    odometerKm: r.dist_mm / 1e6,
-    witnessKm: r.dist_b_mm / 1e6,
-    bootId: r.boot_id,
-    flags: r.flags,
+    detail,
+    odometerKm: num(r.dist_mm) / 1e6,
+    witnessKm: num(r.dist_b_mm) / 1e6,
+    bootId: num(r.boot_id),
+    flags: num(r.flags),
     findingsAtThisRecord: findings,
     note: 'Raw record fields as stored in the file. Whether the record is trustworthy depends on the verdict findings, not on these fields alone.',
   });

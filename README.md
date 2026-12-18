@@ -22,11 +22,11 @@ From evidence to decision, in Jira: files attached → verified on the ticket �
 
 **Proof you can check:**
 - A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
-- **Tested on real data:** we ran the verifier on 2,018,611 real UK car histories (DVSA MOT open data). It flagged 0.17% (a later reading lower than an earlier one), and a quarter of those matched data-entry slips (km/miles mix-ups, missing digits), so the app now holds those cars but shows no amount until the reading is checked. This is how the verifier behaves on real readings, not a fraud-detection accuracy: the public data does not say which drops were fraud. [Method and results](docs/real-data-backtest.md).
+- **Tested on real data:** we ran the verifier on 2,018,611 real UK car histories (DVSA MOT open data). It flagged 0.17% (a later reading lower than an earlier one), and about a quarter of those look like data-entry slips (km/miles mix-ups, missing digits). The app's own rule recognises the clearest of them (491 cars, about 1 in 7 of those flagged): it still holds the car but shows no amount until the reading is checked. This is how the verifier behaves on real readings, not a fraud-detection accuracy: the public data does not say which drops were fraud. [Method and results](docs/real-data-backtest.md).
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 52 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 56 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -37,16 +37,16 @@ The same check fits any service desk that bills on a meter reading (rental cars,
 ## What it does
 
 1. **A return ticket arrives** with the vehicle, return reading, return date, contract allowance and rate per km, and the evidence attached: a signed history (`.cpx`) and/or readings files (`.csv`).
-2. **Plain code checks it, with no AI involved.** A Forge trigger runs on every new ticket, edit and attachment. The verifier re-checks every Ed25519 signature and BLAKE2b link in a signed history, compares it with the vehicle's enrolled key and the last record the registry anchored, and checks all dated readings against each other and against the return reading.
+2. **Plain code checks it, with no AI involved.** A Forge trigger runs on every new ticket, edit and attachment, for tickets that name a vehicle or a return reading. The verifier re-checks every Ed25519 signature and BLAKE2b link in a signed history, compares it with the vehicle's enrolled key and the last record the registry anchored, and checks all dated readings against each other and against the return reading.
 3. **One verdict per ticket**, written to the app's own read-only *Mileage verdict* field. Rollback and blocker verdicts also get the `clockproof-hold` label.
 
    | Verdict | When | Next step shown |
    |---|---|---|
-   | SETTLED | A signed history verifies and every other reading agrees | Bill on the signed distance; release |
+   | SETTLED | A signed history verifies, matches the return reading, and every other reading agrees | Bill on the signed distance; release |
    | ROLLBACK SUSPECTED | A trusted or documented reading on or before the return date is higher than the return reading, or the signed history is an older copy than one already seen | Hold; cite the readings and the cash figure |
    | BLOCKER SUSPECTED | The car signed that one wheel sensor stopped while the other kept counting | Hold; cite the window and the witness distance |
    | CHAIN VOID | The signed file was edited (TAMPERED), rewritten after it was anchored (FORK), or signed by a key not enrolled for this car (UNKNOWN KEY) | Treat the file as void; judge on the other readings |
-   | CONSISTENT, NOT PROVEN | Readings agree, but there is no signed history | Proceed; this is not proof |
+   | CONSISTENT, NOT PROVEN | Readings agree, but there is no signed history, or it stops short of the return reading | Proceed; this is not proof |
    | INSUFFICIENT EVIDENCE | No return reading, or nothing to compare it with | Request an inspection reading |
 
 4. **The cash figure.** For a rollback or blocker: `under-billed km = max(0, true − allowance) − max(0, reported − allowance)`, times the contract rate. "True" is the highest distance the evidence proves, so the panel says "at least". It is an amount for a person to review before billing, not money recovered. Within the allowance it bills nothing and says the reading still needs correcting before resale. Money is computed in whole 1/10,000 units, never floats.
@@ -62,7 +62,7 @@ The same check fits any service desk that bills on a meter reading (rental cars,
 - **Real:** the verifier, the trigger, the fields, the panel, the cash figure, the overview, the release blocker, the Teamwork Graph context, the agent and the Automation loop all run on a live Jira Service Management site. The verifier is a port of Clockproof's reference verifier and is tested against it.
 - **Real data, offline:** the [backtest on 2.0 million UK MOT histories](docs/real-data-backtest.md) runs the same verdict code on public DVSA data (Open Government Licence v3.0). It is a script, not a live integration.
 - **Sample data:** all six demo returns. The signed histories are generated by `tools/make-demo.py` in the Clockproof record format with demo keys (not recorded on a car). Each was checked with the reference verifier when it was generated. The readings files use a made-up CSV format and come from no real provider. No live telematics or registry integration exists.
-- **Not built:** Assets integration, Marketplace listing, signed histories from production cars. A signed in-car history is where regulation may point next, not what cars produce today; that is why the app also works on ordinary readings files.
+- **Not built:** Assets integration, Marketplace listing, signed histories from production cars, and a screen to enrol a real car's key or record a registry anchor (today only the demo loader enrols the six demo vehicles). A signed in-car history is where regulation may point next, not what cars produce today; that is why the app also works on ordinary readings files.
 - **AI's role is limited.** Rovo explains; it never sets the verdict, the field, the label or the money. Same evidence, same verdict, every time.
 
 ## Try it (judges)
@@ -71,7 +71,7 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 
 1. **Install** from [this install link](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) and pick your site.
 2. **Load the demo.** Open `https://<your-site>.atlassian.net/jira/apps/006a6e5e-c19c-4a2c-bce5-3d18f4587e80/27848212-f37a-4343-a605-7a97f7cfed0c` (replace `<your-site>`), or in Jira's sidebar **Apps → Clockproof Desk**, then the **Get started** tab (also under Jira settings → Apps → Clockproof Desk).
-    Pick a service space and press **Load demo returns** (an empty space keeps the overview to the six demo returns). Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all). Then open the **Returns at risk** tab: at least €887.04 under-billed, 2 of 6 cars on hold.
+    Pick a service space and press **Load demo returns** (Returns at risk covers the whole site, so on a site with no other checked returns it shows just these six). Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all). Then open the **Returns at risk** tab: at least €887.04 under-billed, 2 of 6 cars on hold.
 3. **Open the rollback ticket** ("Return CP-DEMO-0002: registry reading is higher than the return reading") and click **Mileage evidence** in the toolbar under the title. Expected verdicts:
 
    | Ticket | Verdict | Deciding finding |
@@ -120,7 +120,7 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 | Release blocker | `jira:workflowValidator` (Jira expression) | Refuses a release transition while the car has the hold label |
 | Context | Teamwork Graph API (`read:graph:issue:jira`, `read:graph:user:atlassian`) | Linked work and the reporter's other returns, asked as the user |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
-| Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
+| Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the stored verdict and findings (it never runs a check itself); `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
 | MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction. Tested with Claude Code: all three tools called and the answers matched the panel. [`skills/clockproof-mileage/SKILL.md`](skills/clockproof-mileage/SKILL.md) tells an outside agent when to call each tool and how to connect |
 
 The agent checks that the person asking can see the ticket (as that user) before it returns anything, and the work item key comes from the prompt or context, never from the model's own guess. The app calls no LLM itself.
@@ -166,7 +166,7 @@ what the verifier wrote, and every read checks, as the asking user, that they ca
 
 ```sh
 npm install
-npm test                                  # 52 tests: verifier vectors, cash formula, verdicts, archived work items
+npm test                                  # 56 tests: verifier vectors, cash formula, verdicts, archived work items
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
 ```
