@@ -2,6 +2,8 @@
 
 When a leased car comes back, Clockproof Desk checks every piece of mileage evidence on the Jira Service Management return ticket, gives one verdict, and puts a cash figure on a rolled-back or blocked odometer before the car is billed or resold.
 
+![The Mileage evidence panel on a return ticket: ROLLBACK SUSPECTED, at least €381.60 under-billed, with the readings that prove it](docs/images/rollback-cash.png)
+
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) · **Video:** TODO YouTube link · **Built on:** Atlassian Forge (Jira custom fields, issue panel, event trigger, workflow validator, Apps menu page, Rovo agent and actions, Rovo MCP, Teamwork Graph) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
 
 **At a glance:** a Forge app for Jira Service Management (category: Apps for Specialized Industries, automotive). It runs entirely on Atlassian: no server of ours, no data sent outside Atlassian.
@@ -33,6 +35,33 @@ From evidence to decision, in Jira: files attached → verified on the ticket �
 A rolled-back odometer costs a leasing company twice. The car is under-billed for excess mileage when it comes back, and then it is resold carrying a false reading under the lessor's name. Carfax [estimated in December 2025](https://investingnews.com/carfax-odometer-rollbacks-see-dramatic-jump-of-14-to-2-45-million-vehicles/) that about 2.45 million US cars have suspected rolled-back odometers, up 14% in a year, each losing around $3,300 in value (a vendor estimate). The return desk usually has the evidence to catch it: a telematics export, a registry or inspection reading, a service record. In Belgium, lessors in the Renta federation already [report the odometer readings from their end-of-contract inspections to Car-Pass at least once a month](https://www.fleet.be/renta-en-car-pass-versterken-samenwerking-tegen-kilometerfraude/) (a voluntary agreement, renewed in October 2026). More is coming: under the EU's [provisional roadworthiness agreement of 2 December 2026](https://www.consilium.europa.eu/en/press/press-releases/2026/12/02/roadworthiness-package-council-and-parliament-agree-on-updated-eu-rules-on-inspections-of-vehicles-and-their-registration/), member states will record odometer readings from periodic tests in a national database or register, and manufacturers will have to transmit readings from connected vehicles at regular intervals. But that evidence is scattered across files and systems, and nobody puts a number on it at the moment the bill goes out.
 
 The same check fits any service desk that bills on a meter reading (rental cars, fleet services, equipment leasing); vehicle returns at a leasing company are the first case. We found no Atlassian Marketplace app that checks odometer or mileage evidence.
+
+## One return, start to finish
+
+Demo return CP-DEMO-0002: a car comes back reading **43,210 km**, on a 40,000 km allowance at €0.12 per extra km. The return desk would bill 3,210 km.
+
+1. **The evidence is attached** to the return ticket: a telematics export and a registry inspection record.
+2. **The verifier runs on its own**, with no AI. It finds two trusted readings higher than the return reading, the highest 46,390 km on 2026-09-28: the odometer went backwards.
+3. **One verdict, one number.** The ticket turns **ROLLBACK SUSPECTED**, gets the `clockproof-hold` label, and the panel says *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."* Each finding names its source file (screenshot above).
+4. **The agent explains it.** Automation runs the *Return Mileage Analyst* when the verdict changes, and it posts an internal note citing the files and readings. It never changes the verdict.
+
+   ![Internal notes from the Return Mileage Analyst, citing the readings and files behind each verdict](docs/images/agent-note.png)
+
+5. **The car cannot be released.** With the app's validator on the workflow, moving the ticket to Done is refused while the car is on hold, with the reason.
+
+   ![Jira refusing the Mark as done transition because Clockproof Desk has the vehicle on hold](docs/images/release-blocked.png)
+
+6. **The pattern shows across Jira.** From Teamwork Graph, the panel lists the reporter's other checked returns and their verdicts, so a customer with several suspect returns stands out.
+
+   ![The Across Jira section: the reporter's other returns with their verdicts and amounts](docs/images/across-jira.png)
+
+7. **The desk sees the total.** *Returns at risk* lists every checked return the viewer can see, the total under-billed and the cars on hold, largest first. (This screenshot is from our test site, where the six demo returns were loaded twice.)
+
+   ![Returns at risk: €1,931.28 under-billed at least, 5 of 12 cars on hold, 16,094 km hidden](docs/images/returns-at-risk.png)
+
+A signed history that was edited by hand is caught down to the record: change one byte and the ticket turns **CHAIN VOID** with `record 750: signature invalid`.
+
+<img src="docs/images/chain-void.png" width="560" alt="CHAIN VOID: record 750 of the signed history has an invalid signature">
 
 ## What it does
 
