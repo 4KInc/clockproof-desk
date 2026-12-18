@@ -1,6 +1,7 @@
 // Jira REST helpers. Everything here runs as the app (asApp); callers that act for a user
 // must check that user's permission first with canBrowse().
 import apiModule, { route } from '@forge/api';
+import { isArchived } from './archived.js';
 
 // @forge/api is CommonJS; unwrap its default export the same way under "type": "module".
 const api = apiModule.default ?? apiModule;
@@ -156,20 +157,20 @@ export async function addAttachment(issueIdOrKey, fileName, bytes, mimeType = 'a
   }), `attach ${fileName}`);
 }
 
-// The checked work items this user can see, fetched by id as the user. (A JQL search on the
-// verdict field can miss items the search index has not caught up with.) Items the user
-// cannot see, or that were deleted, are left out.
+// The checked work items this user can see, fetched by id as the user (a JQL search can miss
+// items the index has not caught up with). Items the user cannot see, deleted items and
+// archived items are left out; archiving shows only in the history, so it is fetched too.
 export async function visibleReturns(issueIds) {
   const out = {};
   for (let k = 0; k < issueIds.length; k += 100) {
     const res = await api.asUser().requestJira(route`/rest/api/3/issue/bulkfetch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ issueIdsOrKeys: issueIds.slice(k, k + 100), fields: ['summary', 'status'] }),
+      body: JSON.stringify({ issueIdsOrKeys: issueIds.slice(k, k + 100), fields: ['summary', 'status'], expand: ['changelog'] }),
     });
     await ok(res, 'fetch returns');
     const page = await res.json();
-    for (const i of page.issues || []) out[i.id] = { key: i.key, summary: i.fields.summary, status: i.fields.status?.name || '' };
+    for (const i of page.issues || []) if (!isArchived(i)) out[i.id] = { key: i.key, summary: i.fields.summary, status: i.fields.status?.name || '' };
   }
   return out;
 }

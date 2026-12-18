@@ -10,7 +10,7 @@ When a leased car comes back, Clockproof Desk checks every piece of mileage evid
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 49 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 52 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -150,7 +150,7 @@ what the verifier wrote, and every read checks, as the asking user, that they ca
 
 ```sh
 npm install
-npm test                                  # 49 tests: verifier vectors, cash formula, verdicts
+npm test                                  # 52 tests: verifier vectors, cash formula, verdicts, archived work items
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
 ```
