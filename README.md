@@ -4,6 +4,22 @@ When a leased car comes back, Clockproof Desk checks every piece of mileage evid
 
 **Install:** [Install on your Jira site](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) · **Video:** TODO YouTube link · **Built on:** Atlassian Forge (Jira custom fields, issue panel, event trigger, workflow validator, Apps menu page, Rovo agent and actions, Rovo MCP, Teamwork Graph) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
 
+**At a glance:** a Forge app for Jira Service Management (category: Apps for Specialized Industries, automotive). It runs entirely on Atlassian: no server of ours, no data sent outside Atlassian.
+
+| Atlassian piece | What it does in Clockproof Desk |
+|---|---|
+| Jira Service Management + 6 Forge custom fields | The return ticket is the case file: vehicle, return reading, date, allowance, rate and the read-only verdict |
+| Forge trigger + verifier (plain code, no AI) | Checks every ticket on create, edit and attachment; writes one verdict, a hold label and a cash figure |
+| Issue panel (UI Kit) | Evidence with source file and record number, readings timeline, draft decision, edit-and-re-verify |
+| Workflow validator | A held car cannot be released until a person resolves the hold |
+| Apps menu page | Returns at risk: every checked return, the total under-billed, the cars on hold |
+| Rovo agent, run from Jira Automation | Posts a cited internal note explaining each new verdict; never changes it |
+| Rovo MCP | The same read-only checks from an outside AI client (tested with Claude Code) |
+| Teamwork Graph API | The return's linked work and the reporter's other returns, with their verdicts |
+| Forge KVS | Enrolled vehicle keys and anchored records, so a rewritten or older history is caught |
+
+From evidence to decision, in Jira: files attached → verified on the ticket → verdict, hold and cash figure → agent explains → a person reviews the draft decision → release blocked until the hold is resolved.
+
 **Proof you can check:**
 - A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
 - **Tested on real data:** we ran the verifier on 2,018,611 real UK car histories (DVSA MOT open data). It flagged 0.17%, and a quarter of those matched data-entry slips (km/miles mix-ups, missing digits), so the app now holds those cars but shows no amount until the reading is checked. [Method and results](docs/real-data-backtest.md).
