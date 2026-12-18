@@ -39,6 +39,7 @@ The same check fits any service desk that bills on a meter reading (rental cars,
 7. **Returns at risk** (Apps → Clockproof Desk): every checked return the viewer can see, with the total under-billed, the cars on hold and the hidden distance, largest first.
 8. **A held car cannot be released.** A workflow validator refuses the release transition (for example Done) while the car is on hold, with the reason.
 9. **Across Jira, from Teamwork Graph:** the panel shows the return's linked work and the other returns the same reporter raised, each with its verdict, so a customer with several suspect returns stands out.
+10. **From any AI client, through MCP:** the same three read-only checks are exposed through Rovo MCP, so an analyst can ask their own AI assistant which returned cars are on hold before they go to auction.
 
 ## What is real, and what is not
 
@@ -54,7 +55,7 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 
 1. **Install** from [this install link](https://developer.atlassian.com/console/install/006a6e5e-c19c-4a2c-bce5-3d18f4587e80?signature=AYABeMl9uEDeHqw0J48KijYfs3sAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpa%2FHl59Trdr7YCc6QSndawAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDCTmwZHOXPK8WjYWKAIBEIA7nwiSklrPJJhGsJdVYpYa3ocHfI%2BkhJF3Pw%2FiHXvkHCRYE8HB409qFhVodFC49FjXHHszt3zojV6IdmMAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHxP%2FD4MkzKGI%2FlmvXgHHkmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM3tKsRISjWmfR4q%2BbAgEQgDtHHkEm3x1YS06IBFVa5fPuxM4S9YA0123nA64J3cEMHaB37FYTd%2BJv6b4rq01TsfoLlcY7V7my8lF%2FOwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARBT3vqtzftUt%2B4AfPWDWiIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxSAHTenqUkRXuUVtUCARCAO2OuhXmAt%2FBv93nw%2FUh29XzabP3YHKyNI4BEfS%2BayHNxMiQsB6n7YjyIhZra9iE8%2FvT6NlKyYyXh%2BvZqAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOibaIReTld7phTw4OyzYLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI30TYqISKVjJm7kmNhyLBAHgRJ0C%2F9V5mZIcrzQ0a5Z%2FCdN0bkDyqT2%2FNVMjoHn0wz1hYg%2FW4nsYy7L5amT7pNb%2F4%3D&product=jira) and pick your site.
 2. **Load the demo.** Open `https://<your-site>.atlassian.net/jira/apps/006a6e5e-c19c-4a2c-bce5-3d18f4587e80/27848212-f37a-4343-a605-7a97f7cfed0c` (replace `<your-site>`), or in Jira's sidebar **Apps → Clockproof Desk**, then the **Get started** tab (also under Jira settings → Apps → Clockproof Desk).
-    Pick any service space and press **Load demo returns**. Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all). Then open the **Returns at risk** tab: at least €887.04 under-billed, 2 of 6 cars on hold.
+    Pick a service space and press **Load demo returns** (an empty space keeps the overview to the six demo returns). Six tickets are created, each with a table row showing its expected and actual verdict (about 30 seconds in all). Then open the **Returns at risk** tab: at least €887.04 under-billed, 2 of 6 cars on hold.
 3. **Open the rollback ticket** ("Return CP-DEMO-0002: registry reading is higher than the return reading") and click **Mileage evidence** in the toolbar under the title. Expected verdicts:
 
    | Ticket | Verdict | Deciding finding |
@@ -83,8 +84,13 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 
    Change a return reading as in step 4. The verdict changes and an internal comment from the agent follows in about 10 seconds.
 7. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>" or "Which returns are on hold, and how much is under-billed?".
-8. **Block the release (optional).** Space settings → Workflows → Edit workflow → the **Done** transition → Validate details → add **Clockproof hold blocks this transition** → Update workflow. Now try to move the rollback ticket to Done: Jira refuses, with the reason.
-9. **Across Jira.** On any demo ticket, the panel's *Across Jira* section lists your other checked returns from Teamwork Graph. New tickets can take a few minutes to appear in the graph.
+8. **Block the release (optional).** Space settings → Workflows → Edit workflow → the transition into **Done** (for example *Mark as done*) → Validate details → add **Clockproof hold blocks this transition** → Update workflow. Now try to move the rollback ticket to Done: Jira refuses, with the reason.
+9. **Use the tools from your own AI client (optional).** Atlassian Administration → Apps → Sites → your site → Connected apps → Clockproof Desk → View app details → Tools → **Enable tools**. Then connect an MCP client to `https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80`, for example in Claude Code:
+   ```sh
+   claude mcp add --transport http clockproof-desk https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80
+   ```
+   Run `/mcp`, sign in, pick your site, and ask "Which returns are on hold?". Steps for other clients are in [SKILL.md](skills/clockproof-mileage/SKILL.md).
+10. **Across Jira.** On any demo ticket, the panel's *Across Jira* section lists your other checked returns from Teamwork Graph. New tickets can take a few minutes to appear in the graph.
 
 ## How Forge and Rovo are used
 
@@ -99,29 +105,37 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 | Context | Teamwork Graph API (`read:graph:issue:jira`, `read:graph:user:atlassian`) | Linked work and the reporter's other returns, asked as the user |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
 | Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the verdict and findings; `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
-| MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction. [`skills/clockproof-mileage/SKILL.md`](skills/clockproof-mileage/SKILL.md) tells an outside agent when to call each tool |
+| MCP | `rovo:mcp` | The same three read-only actions as tools for outside AI clients, for example a remarketing analyst checking a batch of returned cars from their own AI assistant before they go to auction. Tested with Claude Code: all three tools called and the answers matched the panel. [`skills/clockproof-mileage/SKILL.md`](skills/clockproof-mileage/SKILL.md) tells an outside agent when to call each tool and how to connect |
 
 The agent checks that the person asking can see the ticket (as that user) before it returns anything, and the work item key comes from the prompt or context, never from the model's own guess. The app calls no LLM itself.
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    T["Return ticket<br/>created, edited or file attached"] --> TR["Forge trigger"]
+    TR --> V["Verifier (src/core, plain JS, no AI)<br/>Ed25519 + BLAKE2b signed history<br/>dated readings cross-checked<br/>verdict, reasons, cash figure"]
+    KVS[("Forge KVS<br/>enrolled vehicle keys<br/>last anchored record<br/>results")] <--> V
+    V --> F["Mileage verdict field<br/>+ clockproof-hold label"]
+    V --> KVS
+
+    F --> P["Mileage evidence panel<br/>(jira:issuePanel)"]
+    F --> WV["Workflow validator<br/>refuses release while on hold"]
+    KVS --> G["Returns at risk<br/>(jira:globalPage)"]
+    TG["Teamwork Graph API<br/>linked work, reporter's other returns"] --> P
+
+    F -- "verdict changed" --> AU["Jira Automation flow"]
+    AU --> AG["Return Mileage Analyst<br/>(rovo:agent)"]
+    AG --> AC["Read-only actions<br/>verify-evidence, explain-record, list-returns"]
+    AC --> KVS
+    AG --> CM["Internal comment<br/>for a person to act on"]
+
+    EXT["Outside AI client<br/>(for example Claude Code)"] -- "OAuth, HTTP" --> MCP["Atlassian MCP server<br/>(rovo:mcp)"]
+    MCP --> AC
 ```
- ticket created / edited / file attached
-            │
-            ▼
-   Forge trigger ──► verifier (src/core, pure JS, no AI)
-            │            ├─ signed history: Ed25519 + BLAKE2b, enrolled key, anchored record
-            │            ├─ readings: dated, tiered, cross-checked, km/day plausibility
-            │            └─ verdict + reasons + cash figure
-            ▼
-   Mileage verdict field + clockproof-hold label + result in KVS
-            │                                   │
-            ▼                                   ▼
-   Automation: verdict changed            Mileage evidence panel
-     → Use agent (Return Mileage Analyst)
-         → verify-evidence action (read-only)
-     → internal comment
-```
+
+Plain code decides the verdict and the money. The agent and outside AI clients can only read
+what the verifier wrote, and every read checks, as the asking user, that they can see the ticket.
 
 ## Run, test, deploy
 
