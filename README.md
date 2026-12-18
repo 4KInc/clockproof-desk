@@ -113,25 +113,34 @@ The agent checks that the person asking can see the ticket (as that user) before
 
 ```mermaid
 flowchart TD
-    T["Return ticket<br/>created, edited or file attached"] --> TR["Forge trigger"]
-    TR --> V["Verifier (src/core, plain JS, no AI)<br/>Ed25519 + BLAKE2b signed history<br/>dated readings cross-checked<br/>verdict, reasons, cash figure"]
-    KVS[("Forge KVS<br/>enrolled vehicle keys<br/>last anchored record<br/>results")] <--> V
-    V --> F["Mileage verdict field<br/>+ clockproof-hold label"]
-    V --> KVS
+    T["Return ticket: created, edited, file attached"] --> TR["Forge trigger"]
 
-    F --> P["Mileage evidence panel<br/>(jira:issuePanel)"]
-    F --> WV["Workflow validator<br/>refuses release while on hold"]
-    KVS --> G["Returns at risk<br/>(jira:globalPage)"]
-    TG["Teamwork Graph API<br/>linked work, reporter's other returns"] --> P
+    subgraph CODE["Decides: plain code, no AI"]
+        TR --> V["Verifier<br/>signed history: Ed25519, BLAKE2b<br/>readings cross-checked"]
+        V <--> KVS[("Forge KVS<br/>enrolled keys, anchors, results")]
+        V --> F["Verdict field, hold label, cash figure"]
+    end
 
-    F -- "verdict changed" --> AU["Jira Automation flow"]
-    AU --> AG["Return Mileage Analyst<br/>(rovo:agent)"]
-    AG --> AC["Read-only actions<br/>verify-evidence, explain-record, list-returns"]
-    AC --> KVS
-    AG --> CM["Internal comment<br/>for a person to act on"]
+    subgraph SEE["People act on it"]
+        P["Mileage evidence panel"]
+        G["Returns at risk page"]
+        WV["Workflow validator:<br/>no release while on hold"]
+    end
 
-    EXT["Outside AI client<br/>(for example Claude Code)"] -- "OAuth, HTTP" --> MCP["Atlassian MCP server<br/>(rovo:mcp)"]
-    MCP --> AC
+    subgraph AI["AI explains: read-only"]
+        AU["Automation:<br/>verdict changed"] --> AG["Return Mileage Analyst<br/>(Rovo agent)"]
+        AG --> AC["Actions: verify-evidence,<br/>explain-record, list-returns"]
+        AG --> CM["Internal comment"]
+        MCP["Rovo MCP"] --> AC
+    end
+
+    F --> P
+    F --> WV
+    KVS --> G
+    TG["Teamwork Graph:<br/>reporter's other returns"] --> P
+    F -- "verdict changed" --> AU
+    AC -- "reads, as the user" --> KVS
+    EXT["Outside AI client<br/>(e.g. Claude Code)"] -- "OAuth" --> MCP
 ```
 
 Plain code decides the verdict and the money. The agent and outside AI clients can only read
