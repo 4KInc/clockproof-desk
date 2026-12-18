@@ -49,9 +49,24 @@ Call `explain-record` only for a record number that a finding actually names.
 
 ## Connecting a client
 
-The tools are exposed through Atlassian's remote MCP server once a site admin has installed
-Clockproof Desk and turned on "Expose tools to MCP-compatible apps" for it (Atlassian
-Administration, Apps, Clockproof Desk, Details). Connect your MCP client to Atlassian's MCP
-server and sign in with an Atlassian account on that site; the tools appear under the app's name.
+1. A site admin installs Clockproof Desk and turns on its tools: Atlassian Administration,
+   Apps, Sites, your site, Connected apps, Clockproof Desk, View app details, Tools, Enable tools.
+2. Point your MCP client at Atlassian's MCP server for this app (HTTP transport):
+   `https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80`
+3. Sign in when the client asks (OAuth), pick the site, and approve. The tools appear under the
+   server name you chose.
 
-Tested clients: none yet. This section will name the client and steps once a real MCP client has been connected and has called all three tools.
+Claude Code, for example:
+
+```
+claude mcp add --transport http clockproof-desk https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80
+```
+
+then run `/mcp`, choose `clockproof-desk` and sign in.
+
+Tested clients: Claude Code (18 Dec 2026), against the app's development environment on a
+Jira Service Management site with sample returns. All three tools were called: `list-returns`
+gave 17 checked returns, 6 on hold, €2,661.12 under-billed; `verify-evidence` on a blocker
+ticket gave BLOCKER SUSPECTED, €505.44, record 744; `explain-record` on record 744 gave the
+stored BLOCKER_SUSPECT record. The results matched the ticket panel. Tools from a development
+install carry an environment suffix in their names (for example `list-returns_development`).
