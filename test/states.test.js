@@ -54,3 +54,10 @@ test('Teamwork Graph: empty says it may still be syncing; a failure says the ver
   assert.equal(graphStateOf(null), STATE_TEXT.graphDown);
   assert.equal(graphStateOf({ linked: [], reporterReturns: [{ key: 'RET-2' }] }), null);
 });
+
+test('docs/readings-template.csv parses with no errors', async () => {
+  const { parseReadings } = await import('../src/core/readings.js');
+  const { readings, errors } = parseReadings(readFileSync(new URL('../docs/readings-template.csv', import.meta.url), 'utf8'), 'readings-template.csv');
+  assert.deepEqual(errors, []);
+  assert.equal(readings.length, 3);
+});

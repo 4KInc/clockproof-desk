@@ -29,7 +29,7 @@ From evidence to decision, in Jira: files attached → verified on the ticket �
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 56 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 86 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -148,6 +148,46 @@ A signed history only counts once its key is enrolled for the car, and an anchor
 
 Bad input gets a plain answer, for example *"A VIN never contains I, O or Q (found O). Check for a 1 or a 0."* or *"That file does not verify (record 400: signature invalid), so it cannot give an anchor."* The checks are pure functions in `src/core/enrol.js`, with tests.
 
+## Adopting Clockproof Desk
+
+**Set-up, about 15 minutes for a site admin.**
+1. Install the app. The six fields (Vehicle (VIN), Return reading (km), Return date, Contract mileage allowance (km), Excess rate per km, Mileage verdict) are created by the app; add the first five to your return request type and the Mileage verdict to the work item view.
+2. Add the release check: in the return workflow, on the transition that releases the car (for example to Done), add the validator **Clockproof hold blocks this transition** (Get started, step 4).
+3. Optional, needs Rovo: the Automation rule that posts the Return Mileage Analyst's explanation as an internal note on every new verdict (Get started, step 3).
+4. Enrol your vehicles' keys and record their anchors on the Vehicles tab (*Use it with real cars*). Without this, returns are still checked against readings files; signed histories count once their key is enrolled.
+
+**Readings files.** Any export you already have works once it is mapped onto four columns. Template: [`docs/readings-template.csv`](docs/readings-template.csv).
+
+| Column | Format | Notes |
+|---|---|---|
+| `date` | `YYYY-MM-DD` | A real calendar date |
+| `odometer_km` | kilometres, digits and an optional decimal point | Convert miles first (× 1.609344); a reading 1.61 times another is flagged as a likely km/miles mix-up |
+| `tier` | `B` or `C` | B: trusted third-party snapshot (telematics, registry). C: typed from a document (inspection, service record, certificate) |
+| `source` | free text | Shown in the panel and quoted by the agent; name the system and document |
+
+The header line must be `date,odometer_km,tier,source`; lines starting with `#` are ignored, and a line that does not parse is reported, never guessed at. To map an export: keep its date and odometer columns, rename them, add the tier and source columns, and save as `.csv`. A spreadsheet's "Save as CSV" with those four columns is enough.
+
+**Cost.** Clockproof Desk calls no LLM and sends nothing outside Atlassian, so it uses only Forge functions and app storage. Since 1 January 2026 Forge charges for usage above a free allowance that each app gets for itself (for example 200,000 GB-seconds of function compute a month), billed to the app developer, not the customer's site ([Forge platform pricing](https://developer.atlassian.com/platform/forge/forge-platform-pricing/), checked 21 Dec 2026). A check reads a ticket's attachments once and skips repeat checks of unchanged evidence. The Rovo agent and the Automation step use Rovo under the customer's own Atlassian plan.
+
+**Other desks that bill on a meter reading.**
+- **Car rental:** check-out and check-in readings against the telematics export, before the excess-mileage charge goes on the invoice.
+- **Fleet services:** a service or maintenance request whose interval or bill depends on the odometer, checked against the fleet's telematics.
+- **Equipment leasing:** hour meters on machinery returned at the end of a lease. The check itself does not depend on the unit, but today the fields, files and cash line say km, so this needs relabelling first.
+
+## How it compares
+
+| | Vehicle history report | National odometer registry (Car-Pass, RDW) | Fleet incident app in Jira | Manual review | Clockproof Desk |
+|---|---|---|---|---|---|
+| Runs at the return desk, on the ticket | No, a separate lookup | No, a separate lookup | Yes | Yes | Yes |
+| Combines every kind of evidence on one ticket | Its own sources | Its own register | Attachments, not checked | By hand | Signed history, telematics, registry, inspection and service readings |
+| Verifies a signed in-car history down to the record | No | No | No | No | Yes, every signature and link, naming the first bad record |
+| Prices the under-billing at the contract rate | No | No | No | By hand | Yes, a lower bound in integer money |
+| Recognises likely typing slips and withholds an amount | No | Not published | No | Sometimes | Yes: km/miles mix-ups and missing digits |
+| Blocks release until a person resolves the hold, with a reason | No | No | Only with custom workflow rules | No | Yes, a workflow validator reading app storage |
+| AI explanation, read-only | No | No | Varies | No | Yes, Rovo agent and MCP tools that cannot change a verdict |
+
+Registries are the best source for the readings themselves; Clockproof Desk is meant to use them as tier B evidence, not to replace them.
+
 ## How Forge and Rovo are used
 
 | Piece | Forge module | Job |
@@ -207,7 +247,7 @@ what the verifier wrote, and every read checks, as the asking user, that they ca
 
 ```sh
 npm install
-npm test                                  # 56 tests: verifier vectors, cash formula, verdicts, archived work items
+npm test                                  # 86 tests: verifier vectors, cash, verdicts, holds, enrolment, states, listing, backtest projection
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
 ```

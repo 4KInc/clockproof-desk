@@ -1,0 +1,8 @@
+# Clockproof Desk readings file. One reading per line; lines starting with # are ignored.
+# date: YYYY-MM-DD. odometer_km: kilometres, digits and an optional decimal point only.
+# tier: B = trusted third-party snapshot (telematics, registry); C = typed from a document
+# (inspection, service record, certificate). source: free text, shown in the panel.
+date,odometer_km,tier,source
+2026-03-14,41200,B,Telematics export
+2026-09-28,46390,B,Registry inspection record
+2026-11-02,47015,C,Service invoice 4471
