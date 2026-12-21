@@ -39,6 +39,17 @@ modules:
         function: panel-resolver
       render: native
 
+  # The same panel in the work item's side context, for spaces where the panel button
+  # (Add apps) does not offer it, such as a default service space. Same resolver, no new scopes.
+  jira:issueContext:
+    - key: mileage-context
+      title: Mileage evidence
+      label: Mileage evidence
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+
   jira:adminPage:
     - key: admin
       title: Clockproof Desk
