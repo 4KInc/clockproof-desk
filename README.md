@@ -26,10 +26,11 @@ From evidence to decision, in Jira: files attached → verified on the ticket �
 - A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
 - **Tested on real data:** we ran the verifier on 2,018,611 real UK car histories (DVSA MOT open data). It flagged 0.17% (a later reading lower than an earlier one), and about a quarter of those look like data-entry slips (km/miles mix-ups, missing digits). The app's own rule recognises the clearest of them (491 cars, about 1 in 7 of those flagged): it still holds the car but shows no amount until the reading is checked. This is how the verifier behaves on real readings, not a fraud-detection accuracy: the public data does not say which drops were fraud. [Method and results](docs/real-data-backtest.md).
 - **What that means at one desk:** At a desk taking 1,000 returns a year, that rate means about 1.7 holds a year, of which about 0.2 would be likely typing slips held with no amount (1 in 7). This assumes the MOT drop rate (0.17%) carries over to lease returns, which is unproven. (`node tools/desk-projection.mjs`)
+- **Check the backtest yourself:** `npm run backtest:sample` re-runs the verifier on 200 of those real pairs (every verdict and both data-entry patterns) and checks each against its recorded verdict.
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 86 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 90 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -247,7 +248,8 @@ what the verifier wrote, and every read checks, as the asking user, that they ca
 
 ```sh
 npm install
-npm test                                  # 86 tests: verifier vectors, cash, verdicts, holds, enrolment, states, listing, backtest projection
+npm test                                  # 90 tests: verifier vectors, cash, verdicts, holds, enrolment, states, listing, real-data sample
+npm run backtest:sample                   # 200 real MOT pairs, each checked against its recorded verdict
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
 ```

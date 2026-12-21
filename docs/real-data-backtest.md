@@ -59,6 +59,15 @@ the car still goes on hold (the reading must be corrected before resale), the fi
 pattern it matches, and **no amount is shown until a person confirms the reading**. 491 of the
 3,432 flagged cars now get that treatment; tests in `test/verdict.test.js` cover both patterns.
 
+## Check it without the 9 GB download
+
+`test/fixtures/mot-sample.json` holds 200 real pairs drawn from the same run in a stable
+pseudo-random order: 120 consistent, 40 rollbacks, 20 km/miles mix-ups and 20 missing digits
+(vehicle IDs and postcodes left out; OGL v3.0). `npm run backtest:sample` re-runs the verifier on
+them and compares each verdict with the one recorded when they were drawn; `test/backtest.test.js`
+checks the same in `npm test`. Re-running the full backtest on 21 December 2026 reproduced
+`docs/mot-backtest-results.json` exactly.
+
 ## At one return desk
 
 At a desk taking 1,000 returns a year, that rate means about 1.7 holds a year, of which about 0.2 would be likely typing slips held with no amount (1 in 7). This assumes the MOT drop rate (0.17%) carries over to lease returns, which is unproven.

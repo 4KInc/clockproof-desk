@@ -6,7 +6,8 @@
   "description": "Mileage evidence verifier for a vehicle-return desk in Jira Service Management (Atlassian Forge app).",
   "license": "MIT",
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "backtest:sample": "node tools/backtest-sample.mjs"
   },
   "dependencies": {
     "@forge/api": "8.5.0",
