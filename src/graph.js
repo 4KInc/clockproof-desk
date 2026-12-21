@@ -3,6 +3,7 @@
 // user, so the graph returns only what that person may see. Teamwork Graph API (Preview).
 import apiModule, { route } from '@forge/api';
 import { getResult } from './store.js';
+import { holdStateOf, isBlocked } from './core/hold.js';
 
 const api = apiModule.default ?? apiModule;
 
@@ -34,7 +35,8 @@ async function withVerdicts(edges, selfId) {
     if (issueId === String(selfId)) continue;
     const r = await getResult(issueId);
     out.push({ issueId, key: n.key || null, summary: n.summary || null, status: n.status?.name || null,
-      verdict: r?.verdict || null, amount: r?.cash?.underKm > 0 ? r.cash.amount : null });
+      verdict: r?.verdict || null, amount: r?.cash?.underKm > 0 ? r.cash.amount : null,
+      onHold: isBlocked(holdStateOf(r)), holdResolved: Boolean(holdStateOf(r)?.resolved) });
   }
   return out;
 }
@@ -55,6 +57,6 @@ export async function graphContext(issueId, cloudId) {
     linked,
     reporterReturns,
     reporterOtherWork: reporterItems.length - reporterReturns.length,
-    onHold: reporterReturns.filter((x) => ['ROLLBACK SUSPECTED', 'BLOCKER SUSPECTED'].includes(x.verdict)).length,
+    onHold: reporterReturns.filter((x) => x.onHold).length,
   };
 }

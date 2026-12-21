@@ -70,9 +70,9 @@ test('a key that is not enrolled voids the chain', () => {
 
 test("another car's key voids the chain", () => {
   const c = byKey.settled;
-  const r = evaluate(inputFor(c, { vin: 'CPDEMO0000000003' }));
+  const r = evaluate(inputFor(c, { vin: 'SAMPLECP000000003' }));
   assert.equal(r.verdict, VERDICTS.VOID);
-  assert.match(r.reasons.find((x) => x.code === 'UNKNOWN KEY').detail, /enrolled for CPDEMO0000000001/);
+  assert.match(r.reasons.find((x) => x.code === 'UNKNOWN KEY').detail, /enrolled for SAMPLECP000000001/);
 });
 
 test('a void chain does not hide a registry rollback', () => {

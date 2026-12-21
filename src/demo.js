@@ -17,7 +17,10 @@ export async function loadDemoCase(projectId, index, reporterAccountId) {
   if (!c) throw new Error(`No demo case ${index}.`);
   const type = await pickIssueType(projectId);
   if (!type) throw new Error('This project has no work type the demo can use.');
-  if (index === 0) await enroll(data.enrolled);
+  if (index === 0) {
+    const at = new Date().toISOString();
+    await enroll(Object.fromEntries(Object.entries(data.enrolled).map(([k, v]) => [k, { ...v, source: 'demo', enrolledAt: at }])));
+  }
   const issue = await createIssue(projectId, type.id, c.summary, DESCRIPTION, reporterAccountId);
   for (const name of c.files) {
     const bytes = Uint8Array.from(Buffer.from(data.files[name], 'base64'));

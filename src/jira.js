@@ -235,3 +235,10 @@ export async function visibleReturns(issueIds) {
   }
   return out;
 }
+
+// Whether a work item still exists and is not done (used before re-checking it as the app).
+export async function openStatus(issueId) {
+  const res = await jira(route`/rest/api/3/issue/${issueId}?fields=status`);
+  if (!res.ok) return false;
+  return (await res.json()).fields?.status?.statusCategory?.key !== 'done';
+}

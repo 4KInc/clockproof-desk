@@ -109,7 +109,7 @@ function GraphContext() {
   useEffect(() => { invoke('getGraphContext').then(setG).catch((e) => setG({ error: e.message })); }, []);
   if (!g) return <Spinner size="small" label="Reading Teamwork Graph" />;
   if (g.error) return <Text><Em>{g.error}</Em></Text>;
-  const row = (x) => `${x.key || x.issueId}${x.verdict ? ` · ${x.verdict}` : ''}${x.amount ? ` · at least ${x.amount}` : ''}${x.status ? ` · ${x.status}` : ''}`;
+  const row = (x) => `${x.key || x.issueId}${x.verdict ? ` · ${x.verdict}` : ''}${x.amount ? ` · at least ${x.amount}` : ''}${x.onHold ? ' · on hold' : x.holdResolved ? ' · hold resolved' : ''}${x.status ? ` · ${x.status}` : ''}`;
   return (
     <Stack space="space.050">
       {g.reporterReturns.length

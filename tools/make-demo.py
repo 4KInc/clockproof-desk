@@ -147,10 +147,10 @@ def main():
     # 1 · SETTLED — signed history verifies, continues from the anchored record, return reading matches.
     sk = demo_key(1); h = History(cpv, sk); daily(h, 300, 38950.4)
     data, hashes = h.export()
-    chain_file("CP-DEMO-0001-history.cpx", data, sk, "CPDEMO0000000001", len(hashes) - 12, hashes[-12])
+    chain_file("CP-DEMO-0001-history.cpx", data, sk, "SAMPLECP000000001", len(hashes) - 12, hashes[-12])
     text_file("CP-DEMO-0001-registry.csv", readings_csv([("2026-06-02", 31020, "B", "Registry extract (sample)")], "Registry extract"))
     cases.append(dict(key="settled", summary="Return CP-DEMO-0001: signed history matches the return reading",
-                      vin="CPDEMO0000000001", returnKm=38950, returnDate="2026-11-30", allowanceKm=45000, rate="0.12",
+                      vin="SAMPLECP000000001", returnKm=38950, returnDate="2026-11-30", allowanceKm=45000, rate="0.12",
                       files=["CP-DEMO-0001-history.cpx", "CP-DEMO-0001-registry.csv"],
                       expect=dict(verdict="SETTLED", codes=["VERIFIED"], cash=None)))
 
@@ -160,7 +160,7 @@ def main():
         ("2026-08-20", 44180, "B", "Telematics export (sample)")], "Telematics export"))
     text_file("CP-DEMO-0002-registry.csv", readings_csv([("2026-09-28", 46390, "B", "Registry inspection record (sample)")], "Registry extract"))
     cases.append(dict(key="rollback", summary="Return CP-DEMO-0002: registry reading is higher than the return reading",
-                      vin="CPDEMO0000000002", returnKm=43210, returnDate="2026-11-30", allowanceKm=40000, rate="0.12",
+                      vin="SAMPLECP000000002", returnKm=43210, returnDate="2026-11-30", allowanceKm=40000, rate="0.12",
                       files=["CP-DEMO-0002-telematics.csv", "CP-DEMO-0002-registry.csv"],
                       expect=dict(verdict="ROLLBACK SUSPECTED", codes=["ROLLBACK"], cash="€381.60", underKm=3180)))
 
@@ -177,10 +177,10 @@ def main():
         if d % 7 != 2:
             h.shutdown()
     data, hashes = h.export()
-    chain_file("CP-DEMO-0003-history.cpx", data, sk, "CPDEMO0000000003", len(hashes) - 1, hashes[-1])
+    chain_file("CP-DEMO-0003-history.cpx", data, sk, "SAMPLECP000000003", len(hashes) - 1, hashes[-1])
     text_file("CP-DEMO-0003-service.csv", readings_csv([("2026-07-14", 41030, "C", "Service record (sample)")], "Service record"))
     cases.append(dict(key="blocker", summary="Return CP-DEMO-0003: blocker window in the signed history",
-                      vin="CPDEMO0000000003", returnKm=48212, returnDate="2026-11-30", allowanceKm=45000, rate="0.12",
+                      vin="SAMPLECP000000003", returnKm=48212, returnDate="2026-11-30", allowanceKm=45000, rate="0.12",
                       files=["CP-DEMO-0003-history.cpx", "CP-DEMO-0003-service.csv"],
                       expect=dict(verdict="BLOCKER SUSPECTED", codes=["VERIFIED", "BLOCKER SUSPECT"], cash="€505.44", underKm=4212)))
 
@@ -189,12 +189,12 @@ def main():
     clean, hashes = h.export()
     tamper_rec = len(hashes) * 3 // 4
     data, _ = h.export(tamper=(tamper_rec, 3000))
-    chain_file("CP-DEMO-0004-history.cpx", data, sk, "CPDEMO0000000004", len(hashes) - 1, hashes[-1])
+    chain_file("CP-DEMO-0004-history.cpx", data, sk, "SAMPLECP000000004", len(hashes) - 1, hashes[-1])
     text_file("CP-DEMO-0004-telematics.csv", readings_csv([
         ("2026-04-02", 49870, "B", "Telematics export (sample)"),
         ("2026-09-15", 58230, "B", "Telematics export (sample)")], "Telematics export"))
     cases.append(dict(key="tampered", summary="Return CP-DEMO-0004: signed history was edited by hand",
-                      vin="CPDEMO0000000004", returnKm=61040, returnDate="2026-11-30", allowanceKm=60000, rate="0.12",
+                      vin="SAMPLECP000000004", returnKm=61040, returnDate="2026-11-30", allowanceKm=60000, rate="0.12",
                       files=["CP-DEMO-0004-history.cpx", "CP-DEMO-0004-telematics.csv"],
                       expect=dict(verdict="CHAIN VOID", codes=["TAMPERED"], badIndex=tamper_rec, cash=None)))
 
@@ -217,11 +217,11 @@ def main():
         h2.drive(40.0)
         h2.shutdown()
     forked, _ = h2.export()
-    chain_file("CP-DEMO-0005-history.cpx", forked, sk, "CPDEMO0000000005", anchored, orig_hashes[anchored])
+    chain_file("CP-DEMO-0005-history.cpx", forked, sk, "SAMPLECP000000005", anchored, orig_hashes[anchored])
     fork_km = h2.dist // 1_000_000
     text_file("CP-DEMO-0005-inspection.csv", readings_csv([("2026-03-09", 20110, "C", "Collection inspection (sample)")], "Inspection"))
     cases.append(dict(key="fork", summary="Return CP-DEMO-0005: history rewritten after the registry anchored it",
-                      vin="CPDEMO0000000005", returnKm=int(fork_km), returnDate="2026-11-30", allowanceKm=50000, rate="0.12",
+                      vin="SAMPLECP000000005", returnKm=int(fork_km), returnDate="2026-11-30", allowanceKm=50000, rate="0.12",
                       files=["CP-DEMO-0005-history.cpx", "CP-DEMO-0005-inspection.csv"],
                       expect=dict(verdict="CHAIN VOID", codes=["FORK"], forkSeq=anchored, cash=None)))
 
@@ -231,7 +231,7 @@ def main():
         ("2026-07-21", 21880, "B", "Telematics export (sample)")], "Telematics export"))
     text_file("CP-DEMO-0006-inspection.csv", readings_csv([("2026-10-30", 27310, "C", "Collection inspection (sample)")], "Inspection"))
     cases.append(dict(key="consistent", summary="Return CP-DEMO-0006: readings agree, no signed history",
-                      vin="CPDEMO0000000006", returnKm=27950, returnDate="2026-11-30", allowanceKm=30000, rate="0.12",
+                      vin="SAMPLECP000000006", returnKm=27950, returnDate="2026-11-30", allowanceKm=30000, rate="0.12",
                       files=["CP-DEMO-0006-telematics.csv", "CP-DEMO-0006-inspection.csv"],
                       expect=dict(verdict="CONSISTENT, NOT PROVEN", codes=[], cash=None)))
 

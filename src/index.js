@@ -5,7 +5,9 @@ import ResolverModule from '@forge/resolver';
 const Resolver = ResolverModule.default ?? ResolverModule;
 import { verifyIssue, factsFor, applyHold } from './verify.js';
 import { readIssue, writeFields, canBrowse, canEdit, isSiteAdmin, listProjects, myName, addInternalComment } from './jira.js';
-import { getResult, getSettings, saveSettings, getEnrolled, saveResult } from './store.js';
+import { getResult, getSettings, saveSettings, getEnrolled, saveResult, setEnrolled, listResults } from './store.js';
+import { keyFromHeader, keyFingerprint, anchorFromCpx, enrolVehicle, recordAnchor, removeVehicle, vehicleRows } from './core/enrol.js';
+import { openStatus } from './jira.js';
 import { holdStateOf, checkResolution, resolveHold, resolutionComment, validatorResult, RESOLVE_REASONS } from './core/hold.js';
 import { loadDemoCase, DEMO_CASE_COUNT } from './demo.js';
 import { parseBody, describe, REC, HDR, BODY } from './core/record.js';
@@ -129,6 +131,90 @@ admin.define('getAdminState', async ({ context }) => {
     demoCount: DEMO_CASE_COUNT,
     enrolled: Object.entries(enrolled).map(([key, e]) => ({ key, ...e })),
   };
+});
+
+// ---- Vehicles: enrol a real car's key and record its registry anchor (admins only).
+
+const MAX_CPX = 5 * 1024 * 1024;
+function cpxBytes(file) {
+  const data = String(file?.data || '').replace(/^data:[^,]*,/, '');
+  const bytes = new Uint8Array(Buffer.from(data, 'base64'));
+  if (!bytes.length) throw new Error('That file is empty.');
+  if (bytes.length > MAX_CPX) throw new Error('That file is larger than 5 MB.');
+  return bytes;
+}
+
+// Every change to a vehicle's key or anchor re-runs the check on that vehicle's open returns.
+async function recheckVehicle(vin) {
+  const results = (await listResults()).filter((r) => r.vin === vin && !r.skipped);
+  const out = [];
+  for (const r of results.slice(0, 20)) {
+    try {
+      if (!(await openStatus(r.issueId))) continue; // done or deleted: leave its record as it was
+      const v = await verifyIssue(r.issueId, { force: true, reason: 'vehicle registry changed' });
+      out.push({ key: v.key, verdict: v.verdict });
+    } catch (e) { console.warn('recheck', r.issueId, e.message); }
+  }
+  return out;
+}
+
+async function vehiclesState() {
+  return { vehicles: vehicleRows(await getEnrolled()) };
+}
+
+admin.define('getVehicles', async ({ context }) => {
+  await requireAdmin(context);
+  return vehiclesState();
+});
+
+// Read a .cpx the admin attached: the key in its header, its fingerprint, and its last record.
+admin.define('readCpx', async ({ payload, context }) => {
+  await requireAdmin(context);
+  const bytes = cpxBytes(payload.file);
+  const head = keyFromHeader(bytes);
+  if (head.error) throw new Error(head.error);
+  const anchor = anchorFromCpx(bytes);
+  return {
+    name: String(payload.file?.name || 'file.cpx'),
+    keyHex: head.keyHex,
+    fingerprint: keyFingerprint(head.keyHex),
+    verifies: !anchor.error,
+    problem: anchor.error || null,
+    records: anchor.records ?? null,
+    lastSeq: anchor.anchoredSeq ?? null,
+    lastHash: anchor.anchoredHash ?? null,
+  };
+});
+
+admin.define('enrolVehicle', async ({ payload, context }) => {
+  await requireAdmin(context);
+  const r = enrolVehicle(await getEnrolled(), { vin: payload.vin, keyHex: payload.keyHex, at: new Date().toISOString() });
+  if (r.error) throw new Error(r.error);
+  await setEnrolled(r.registry);
+  return { ...(await vehiclesState()), rechecked: await recheckVehicle(r.vin) };
+});
+
+admin.define('recordAnchor', async ({ payload, context }) => {
+  await requireAdmin(context);
+  const registry = await getEnrolled();
+  let anchor = { seq: payload.seq, hash: payload.hash };
+  if (payload.file) {
+    const a = anchorFromCpx(cpxBytes(payload.file), { keyHex: payload.keyHex, seq: payload.seq });
+    if (a.error) throw new Error(a.error);
+    anchor = { seq: a.anchoredSeq, hash: a.anchoredHash };
+  }
+  const r = recordAnchor(registry, String(payload.keyHex || ''), anchor, new Date().toISOString());
+  if (r.error) throw new Error(r.error);
+  await setEnrolled(r.registry);
+  return { ...(await vehiclesState()), rechecked: await recheckVehicle(r.vin) };
+});
+
+admin.define('removeVehicle', async ({ payload, context }) => {
+  await requireAdmin(context);
+  const r = removeVehicle(await getEnrolled(), String(payload.keyHex || ''));
+  if (r.error) throw new Error(r.error);
+  await setEnrolled(r.registry);
+  return { ...(await vehiclesState()), rechecked: r.vin ? await recheckVehicle(r.vin) : [] };
 });
 
 admin.define('saveSettings', async ({ payload, context }) => {

@@ -23,6 +23,11 @@ export async function getEnrolled() {
   return (await kvs.get(ENROLLED)) || {};
 }
 
+export async function setEnrolled(registry) {
+  await kvs.set(ENROLLED, registry);
+  return registry;
+}
+
 export async function enroll(entries) {
   const current = await getEnrolled();
   const next = { ...current, ...entries };

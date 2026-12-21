@@ -5,6 +5,7 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { GetStarted } from './getStarted.jsx';
+import { Vehicles } from './vehicles.jsx';
 import { LOZENGE, MEANING } from './verdicts.js';
 
 const km = (n) => new Intl.NumberFormat('en-GB').format(n);
@@ -88,9 +89,11 @@ function App() {
       <TabList>
         <Tab>Returns at risk</Tab>
         <Tab>Get started</Tab>
+        <Tab>Vehicles</Tab>
       </TabList>
       <TabPanel>{overview}</TabPanel>
       <TabPanel><Box paddingBlock="space.200"><GetStarted onLoaded={refresh} /></Box></TabPanel>
+      <TabPanel><Box paddingBlock="space.200"><Vehicles /></Box></TabPanel>
     </Tabs>
   );
 }

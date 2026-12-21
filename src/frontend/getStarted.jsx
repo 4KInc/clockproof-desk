@@ -1,4 +1,4 @@
-// Get started: currency setting, the demo loader, and the registry of enrolled vehicle keys.
+// Get started: the demo loader, currency, Automation and workflow set-up, and a pointer to Vehicles.
 // Used by the admin page and by the Get started tab of the Apps menu page.
 import React, { useEffect, useState } from 'react';
 import {
@@ -86,16 +86,8 @@ export function GetStarted({ onLoaded }) {
       </Stack>
 
       <Stack space="space.100">
-        <Heading as="h3">Enrolled vehicle keys</Heading>
-        <Text>A signed history counts only if its key is enrolled for that vehicle. The registry also keeps the last record it anchored, so an older copy or a rewritten history is caught.</Text>
-        {state.enrolled.length
-          ? <DynamicTable
-              head={{ cells: [{ key: 'v', content: 'Vehicle' }, { key: 'k', content: 'Public key' }, { key: 'a', content: 'Anchored record' }] }}
-              rows={state.enrolled.map((e) => ({ key: e.key, cells: [
-                { key: 'v', content: e.vin }, { key: 'k', content: `${e.key.slice(0, 16)}…` }, { key: 'a', content: e.anchoredSeq ?? '—' },
-              ] }))}
-            />
-          : <Text>No keys enrolled yet. Loading the demo enrols the demo vehicles.</Text>}
+        <Heading as="h3">5. Enrol your own vehicles</Heading>
+        <Text>{`A signed history counts only if its key is enrolled for that vehicle. ${state.enrolled.length ? `${state.enrolled.length} vehicle key${state.enrolled.length === 1 ? ' is' : 's are'} enrolled.` : 'No vehicle keys are enrolled yet; loading the demo enrols the six sample vehicles.'} Enrol a real car's key and record its registry anchor in the `}<Strong>Vehicles</Strong> tab.</Text>
       </Stack>
     </Stack>
   );

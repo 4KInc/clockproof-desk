@@ -1,22 +1,22 @@
 {
  "enrolled": {
   "79605fef005b2f1f426997f988a5bfc384e1be090b881fcbd8ceef8be20f33c4": {
-   "vin": "CPDEMO0000000001",
+   "vin": "SAMPLECP000000001",
    "anchoredSeq": 845,
    "anchoredHash": "960c209bbf8cfa7f9f50547b29cefc39b928f932363f55faa84cedb06c0baa51"
   },
   "f41a0f12be73c6363832e9699c417640a5d76bd8780312f1eb16e306292a1934": {
-   "vin": "CPDEMO0000000003",
+   "vin": "SAMPLECP000000003",
    "anchoredSeq": 936,
    "anchoredHash": "1f9f94587c291c76e33aa5ad3511fd96dc849969fd0c140108255508177fd5bd"
   },
   "441324629eb657b96a92cca918cbc9d4bf9c2f90c1707632e9f2c3d634441970": {
-   "vin": "CPDEMO0000000004",
+   "vin": "SAMPLECP000000004",
    "anchoredSeq": 999,
    "anchoredHash": "3e86789e4d2b161a17147b73d484f4c694153ffc9971402c2bd15670401ae462"
   },
   "76f3d18165360f71a652ea13529fb6a82ff95603dc23cd366f2f6d8ad206acb3": {
-   "vin": "CPDEMO0000000005",
+   "vin": "SAMPLECP000000005",
    "anchoredSeq": 731,
    "anchoredHash": "32c43bf2e07a7160d745d23577f221f981ab9e3d27c0ef4a8ad8ddfb6f2c28a0"
   }
@@ -25,7 +25,7 @@
   {
    "key": "settled",
    "summary": "Return CP-DEMO-0001: signed history matches the return reading",
-   "vin": "CPDEMO0000000001",
+   "vin": "SAMPLECP000000001",
    "returnKm": 38950,
    "returnDate": "2026-11-30",
    "allowanceKm": 45000,
@@ -53,7 +53,7 @@
   {
    "key": "rollback",
    "summary": "Return CP-DEMO-0002: registry reading is higher than the return reading",
-   "vin": "CPDEMO0000000002",
+   "vin": "SAMPLECP000000002",
    "returnKm": 43210,
    "returnDate": "2026-11-30",
    "allowanceKm": 40000,
@@ -74,7 +74,7 @@
   {
    "key": "blocker",
    "summary": "Return CP-DEMO-0003: blocker window in the signed history",
-   "vin": "CPDEMO0000000003",
+   "vin": "SAMPLECP000000003",
    "returnKm": 48212,
    "returnDate": "2026-11-30",
    "allowanceKm": 45000,
@@ -104,7 +104,7 @@
   {
    "key": "tampered",
    "summary": "Return CP-DEMO-0004: signed history was edited by hand",
-   "vin": "CPDEMO0000000004",
+   "vin": "SAMPLECP000000004",
    "returnKm": 61040,
    "returnDate": "2026-11-30",
    "allowanceKm": 60000,
@@ -132,7 +132,7 @@
   {
    "key": "fork",
    "summary": "Return CP-DEMO-0005: history rewritten after the registry anchored it",
-   "vin": "CPDEMO0000000005",
+   "vin": "SAMPLECP000000005",
    "returnKm": 36500,
    "returnDate": "2026-11-30",
    "allowanceKm": 50000,
@@ -161,7 +161,7 @@
   {
    "key": "consistent",
    "summary": "Return CP-DEMO-0006: readings agree, no signed history",
-   "vin": "CPDEMO0000000006",
+   "vin": "SAMPLECP000000006",
    "returnKm": 27950,
    "returnDate": "2026-11-30",
    "allowanceKm": 30000,
