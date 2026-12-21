@@ -7,6 +7,7 @@ import ForgeReconciler, {
   Select, Spinner, Stack, Strong, Text, TextArea, Textfield, Em,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { emptyStateOf, evidenceNotes, graphStateOf, STATE_TEXT } from '../core/states.js';
 import { LOZENGE, meaningOf } from './verdicts.js';
 
 const TIER = { A: 'A · signed', B: 'B · trusted', C: 'C · document', R: 'Return' };
@@ -108,7 +109,8 @@ function GraphContext() {
   const [g, setG] = useState(null);
   useEffect(() => { invoke('getGraphContext').then(setG).catch((e) => setG({ error: e.message })); }, []);
   if (!g) return <Spinner size="small" label="Reading Teamwork Graph" />;
-  if (g.error) return <Text><Em>{g.error}</Em></Text>;
+  const empty = graphStateOf(g);
+  if (empty) return <Text><Em>{empty}</Em></Text>;
   const row = (x) => `${x.key || x.issueId}${x.verdict ? ` · ${x.verdict}` : ''}${x.amount ? ` · at least ${x.amount}` : ''}${x.onHold ? ' · on hold' : x.holdResolved ? ' · hold resolved' : ''}${x.status ? ` · ${x.status}` : ''}`;
   return (
     <Stack space="space.050">
@@ -118,7 +120,7 @@ function GraphContext() {
       {g.reporterReturns.slice(0, 6).map((x) => <Text key={`r${x.issueId}`}>{row(x)}</Text>)}
       {g.linked.length ? <Text><Strong>Linked work</Strong></Text> : null}
       {g.linked.slice(0, 6).map((x) => <Text key={`l${x.issueId}`}>{`${row(x)}${x.summary ? ` · ${x.summary}` : ''}`}</Text>)}
-      <Text><Em>From Teamwork Graph, showing only what you can see. The verdict above does not depend on it.</Em></Text>
+      <Text><Em>{STATE_TEXT.graphNote}</Em></Text>
     </Stack>
   );
 }
@@ -150,8 +152,7 @@ function App() {
   if (!r) {
     return (
       <Stack space="space.200">
-        <Text>Not checked yet. Enter the return details, then attach the mileage evidence: a signed history
-          (<Strong>.cpx</Strong>) and/or a readings file (<Strong>.csv</Strong> with date, odometer_km, tier, source).</Text>
+        <Text>{emptyStateOf(issue)}</Text>
         <Details issue={issue} onSaved={() => load()} />
       </Stack>
     );
@@ -216,6 +217,7 @@ function App() {
         </Stack>
       ))}
 
+      {evidenceNotes(r, issue).map((n) => <SectionMessage key={n} appearance="information"><Text>{n}</Text></SectionMessage>)}
       {r.ignored?.length ? <Text><Em>Not used: {r.ignored.join(', ')}</Em></Text> : null}
 
       <Heading as="h4">Across Jira</Heading>

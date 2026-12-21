@@ -6,6 +6,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { GetStarted } from './getStarted.jsx';
 import { Vehicles } from './vehicles.jsx';
+import { STATE_TEXT } from '../core/states.js';
 import { LOZENGE, MEANING } from './verdicts.js';
 
 const km = (n) => new Intl.NumberFormat('en-GB').format(n);
@@ -28,8 +29,8 @@ function HoldCell({ r }) {
 function Overview({ data }) {
   if (!data.checked) {
     return (
-      <SectionMessage title="No returns checked yet">
-        <Text>Return tickets appear here once Clockproof Desk has checked them.{data.isAdmin ? ' Load the sample returns from the Get started tab to see it working.' : ''}</Text>
+      <SectionMessage title="Nothing to show yet">
+        <Text>{`${STATE_TEXT.noReturns}${data.isAdmin ? ' Load the sample returns from the Get started tab to see it working.' : ''}`}</Text>
       </SectionMessage>
     );
   }

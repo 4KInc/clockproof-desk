@@ -5,6 +5,7 @@ import {
   Box, Button, DynamicTable, Heading, Inline, Label, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { STATE_TEXT } from '../core/states.js';
 
 // Wide enough for "Project name (KEY) · service" on one line.
 const PICKER = xcss({ width: '360px', maxWidth: '100%' });
@@ -77,7 +78,8 @@ export function GetStarted({ onLoaded }) {
 
       <Stack space="space.100">
         <Heading as="h3">3. Let the agent explain each new return (optional)</Heading>
-        <Text>In the project: Space settings → Automation → Create flow. Trigger <Strong>Field value changed</Strong> → field <Strong>Mileage verdict</Strong>. Action <Strong>Use agent</Strong> → <Strong>Return Mileage Analyst</Strong>, prompt: <Strong>{'Explain the mileage verdict on {{issue.key}}.'}</Strong> Action <Strong>Comment on work item</Strong> with <Strong>{'{{agentResponse}}'}</Strong>, visibility internal, and untick <Strong>Prevent duplicates</Strong> so every new verdict gets its own note. The first time, Jira asks you to connect Automation to Rovo. Needs Rovo on the site; everything else works without it.</Text>
+        <Text>In the project: Space settings → Automation → Create flow. Trigger <Strong>Field value changed</Strong> → field <Strong>Mileage verdict</Strong>. Action <Strong>Use agent</Strong> → <Strong>Return Mileage Analyst</Strong>, prompt: <Strong>{'Explain the mileage verdict on {{issue.key}}.'}</Strong> Action <Strong>Comment on work item</Strong> with <Strong>{'{{agentResponse}}'}</Strong>, visibility internal, and untick <Strong>Prevent duplicates</Strong> so every new verdict gets its own note. The first time, Jira asks you to connect Automation to Rovo.</Text>
+        <Text><Em>{STATE_TEXT.noRovo}</Em></Text>
       </Stack>
 
       <Stack space="space.100">
@@ -87,7 +89,7 @@ export function GetStarted({ onLoaded }) {
 
       <Stack space="space.100">
         <Heading as="h3">5. Enrol your own vehicles</Heading>
-        <Text>{`A signed history counts only if its key is enrolled for that vehicle. ${state.enrolled.length ? `${state.enrolled.length} vehicle key${state.enrolled.length === 1 ? ' is' : 's are'} enrolled.` : 'No vehicle keys are enrolled yet; loading the demo enrols the six sample vehicles.'} Enrol a real car's key and record its registry anchor in the `}<Strong>Vehicles</Strong> tab.</Text>
+        <Text>{`A signed history counts only if its key is enrolled for that vehicle. ${state.enrolled.length ? `${state.enrolled.length} vehicle key${state.enrolled.length === 1 ? ' is' : 's are'} enrolled.` : 'No vehicle keys are enrolled yet; loading the demo enrols the sample vehicles.'} Enrol a real car's key and record its registry anchor in the `}<Strong>Vehicles</Strong> tab.</Text>
       </Stack>
     </Stack>
   );

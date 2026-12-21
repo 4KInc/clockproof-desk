@@ -6,6 +6,8 @@ const Resolver = ResolverModule.default ?? ResolverModule;
 import { verifyIssue, factsFor, applyHold } from './verify.js';
 import { readIssue, writeFields, canBrowse, canEdit, isSiteAdmin, listProjects, myName, addInternalComment } from './jira.js';
 import { getResult, getSettings, saveSettings, getEnrolled, saveResult, setEnrolled, listResults } from './store.js';
+import { STATE_TEXT } from './core/states.js';
+import { listReturnsAnswer } from './core/listing.js';
 import { keyFromHeader, keyFingerprint, anchorFromCpx, enrolVehicle, recordAnchor, removeVehicle, vehicleRows } from './core/enrol.js';
 import { openStatus } from './jira.js';
 import { holdStateOf, checkResolution, resolveHold, resolutionComment, validatorResult, RESOLVE_REASONS } from './core/hold.js';
@@ -90,7 +92,7 @@ panel.define('getGraphContext', async ({ context }) => {
     return await graphContext(issueId, context.cloudId);
   } catch (e) {
     console.warn('graph context failed', e.message);
-    return { error: 'Teamwork Graph did not answer. The verdict above does not depend on it.' };
+    return { error: STATE_TEXT.graphDown };
   }
 });
 
@@ -258,7 +260,7 @@ export async function verifyEvidenceAction(payload) {
   if (error) return error;
   // Read-only: report the stored result; never run a check (which would write) on the caller's behalf.
   const stored = await getResult(issue.id);
-  if (!stored || stored.skipped) return `${issue.key} has not been checked by Clockproof Desk: it has no return details, or no one has opened its Mileage evidence panel yet.`;
+  if (!stored || stored.skipped) return `${issue.key} ${STATE_TEXT.notOpened}`;
   return JSON.stringify(factsFor(stored));
 }
 
@@ -302,17 +304,5 @@ export async function explainRecordAction(payload) {
 }
 
 export async function listReturnsAction(payload) {
-  const o = await returnsOverview();
-  const onlyHeld = String(payload?.onlyOnHold ?? 'true') !== 'false';
-  const rows = (onlyHeld ? o.rows.filter((r) => r.hold) : o.rows).slice(0, 50);
-  return JSON.stringify({
-    returnsChecked: o.checked,
-    onHold: o.onHold,
-    underBilledTotal: o.underBilled.map((t) => t.amount),
-    returns: rows.map((r) => ({
-      workItem: r.key, vehicle: r.vin, verdict: r.verdict, onHold: r.hold,
-      underBilled: r.amount, underBilledKm: r.underBilledKm || null, cash: r.cashLine, status: r.status, checkedAt: r.checkedAt,
-    })),
-    note: 'Deterministic results from Clockproof Desk for work items the caller can see. Call verify-evidence on a work item for its findings.',
-  });
+  return JSON.stringify(listReturnsAnswer(await returnsOverview(), payload || {}));
 }

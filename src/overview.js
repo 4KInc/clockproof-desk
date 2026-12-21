@@ -29,6 +29,7 @@ export async function returnsOverview() {
       hiddenKm: r.cash?.hiddenKm || 0,
       currency: r.currency || 'EUR',
       cashLine: r.cash?.line || null,
+      clerical: Boolean(r.cash?.clerical),
       checkedAt: r.checkedAt,
     }))
     .sort((a, b) => (b.hold - a.hold) || (b.amountUnits - a.amountUnits)

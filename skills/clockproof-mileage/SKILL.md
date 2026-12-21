@@ -17,8 +17,8 @@ hold before they go to auction, and why.
 
 | Tool | Use it when | Input |
 |---|---|---|
-| `list-returns` | Asked about several returns, the cars on hold, or the total under-billed | `onlyOnHold` (true by default; false for every checked return) |
-| `verify-evidence` | Asked about one return: its verdict, why, what to do next | `issueKey`, e.g. `CLSD-14` |
+| `list-returns` | Asked about several returns, the cars on hold, resolved holds, or the total under-billed | `onlyOnHold` (true by default; false for every checked return), `includeResolved` (false by default; true adds the resolved holds) |
+| `verify-evidence` | Asked about one return: its verdict, why, whether it is on hold, what to do next | `issueKey`, e.g. `CLSD-14` |
 | `explain-record` | A finding names a record number and the user asks what that record contains | `issueKey`, `record`, optional `file` |
 
 Start with `list-returns` for portfolio questions and with `verify-evidence` for a single ticket.
@@ -26,14 +26,34 @@ Call `explain-record` only for a record number that a finding actually names.
 
 ## Verdicts
 
+The `meaning` field of each result carries one of these lines, word for word, as the ticket panel
+shows it.
+
 | Verdict | Meaning |
 |---|---|
-| SETTLED | A signed odometer history verifies, matches the return reading, and every other reading agrees |
-| ROLLBACK SUSPECTED | A trusted or documented reading before the return is higher than the return reading (car on hold) |
-| BLOCKER SUSPECTED | The car's signed history shows one wheel sensor stopped while the other kept counting (car on hold) |
-| CHAIN VOID | The signed file was edited, rewritten after anchoring, or signed by a key not enrolled for this car |
-| CONSISTENT, NOT PROVEN | Readings agree, but there is no signed history or it stops short of the return reading; this is not proof |
-| INSUFFICIENT EVIDENCE | No return reading, or nothing to compare it with |
+| SETTLED | A signed odometer history proves the distance, and it matches the return reading. |
+| ROLLBACK SUSPECTED | An earlier trusted reading is higher than the return reading: the odometer went backwards. |
+| BLOCKER SUSPECTED | The signed history shows the car was driven while the odometer was not counting. |
+| CHAIN VOID | The signed history was altered or cannot be trusted, so it is set aside. |
+| CONSISTENT, NOT PROVEN | The readings agree with the return reading, but none of them proves it. |
+| INSUFFICIENT EVIDENCE | There is not enough evidence to check the return reading. |
+
+When a reading drop looks like a typing slip, the meaning is instead this line, and no amount is
+given until the reading is checked:
+
+> A reading drops, but the drop looks like a typing slip, not a rolled-back odometer.
+
+## Holds
+
+A ROLLBACK SUSPECTED or BLOCKER SUSPECTED verdict puts the car on hold: the release transition is
+refused until a person resolves the hold with a reason. The verdict never changes when a hold is
+resolved.
+
+- "On hold" means held and not yet resolved. `list-returns` counts these in `onHold` and lists
+  only these by default. Never call a resolved hold "on hold".
+- `holdsResolved` counts holds a person resolved. When it is above zero, say how many; list them
+  only when asked, with `includeResolved: true`, quoting each reason and time.
+- `verify-evidence` returns `hold`: `onHold`, `heldAt`, and `resolved` (`at`, `reason`, `note`).
 
 ## Rules
 

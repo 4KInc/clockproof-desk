@@ -7,6 +7,7 @@ import { getEnrolled, getSettings, getResult, saveResult } from './store.js';
 import { evaluate } from './core/verdict.js';
 import { isChainExport } from './core/chain.js';
 import { looksLikeReadings } from './core/readings.js';
+import { meaningOf } from './core/meaning.js';
 import { nextHoldState, holdStateOf, labelFix, holdFacts } from './core/hold.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -108,6 +109,7 @@ export function factsFor(stored) {
     workItem: stored.key,
     vehicle: stored.vin,
     verdict: stored.verdict,
+    meaning: meaningOf(stored.verdict, stored.cash?.clerical),
     hold: holdFacts(holdStateOf(stored)),
     nextStep: stored.nextStep,
     cash: stored.cash?.line || null,

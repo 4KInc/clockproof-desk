@@ -95,7 +95,12 @@ modules:
         explain-record only when a finding names a record number and the user
         asks what that record contains. Use list-returns when asked about
         several returns, the cars on hold or the total under-billed; then
-        answer with the work item keys and amounts exactly as listed.
+        answer with the work item keys and amounts exactly as listed. "On
+        hold" means held and not yet resolved: never list a resolved hold as
+        on hold. If holdsResolved is above zero, say how many were resolved;
+        list them (with reason and time) only when asked, by calling
+        list-returns with includeResolved true. For one return, say whether
+        it is on hold, or when and why its hold was resolved.
 
         Answer only from what the actions return. If they do not say something,
         say "unknown". Never invent readings, dates, amounts or record numbers.
@@ -124,9 +129,9 @@ modules:
       actionVerb: GET
       description: >
         Returns Clockproof Desk's verdict for a vehicle-return work item: the
-        headline verdict, the cash figure, each finding with its source and
-        record number, the readings timeline and the signed-history status.
-        Read-only.
+        verdict and its meaning, the hold (on hold, or resolved with reason and
+        time), the cash figure, each finding with its source and record, and
+        the readings. Read-only.
       inputs:
         issueKey:
           title: Work item key
@@ -164,15 +169,21 @@ modules:
       function: list-returns-fn
       actionVerb: GET
       description: >
-        Lists the vehicle returns Clockproof Desk has checked that the caller
-        can see: each work item's verdict, whether the car is on hold, the
-        under-billed amount, plus the total under-billed. Read-only.
+        Lists checked vehicle returns the caller can see: verdict, whether the
+        car is on hold (held, not yet resolved), amount under-billed and the
+        total, and how many holds were resolved; on request, the resolved holds
+        with reason and time. Read-only.
       inputs:
         onlyOnHold:
           title: Only cars on hold
           type: boolean
           required: false
-          description: true (default) lists only returns on hold; false lists every checked return.
+          description: true (default) lists only returns on hold that no one has resolved; false lists every checked return.
+        includeResolved:
+          title: Also list resolved holds
+          type: boolean
+          required: false
+          description: true adds resolvedHolds, the holds a person resolved, with the reason, note and time. Default false.
 
   rovo:mcp:
     - key: clockproof-mcp

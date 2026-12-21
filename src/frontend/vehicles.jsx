@@ -5,6 +5,7 @@ import {
   Box, Button, Checkbox, DynamicTable, FilePicker, Heading, Inline, Label, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, Textfield, Em, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { STATE_TEXT } from '../core/states.js';
 
 const WIDE = xcss({ width: '560px', maxWidth: '100%' });
 const when = (iso) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)) : '—');
@@ -143,7 +144,7 @@ export function Vehicles() {
         <Heading as="h3">Enrolled vehicles</Heading>
         {rows.length
           ? <DynamicTable head={{ cells: [{ key: 'v', content: 'Vehicle' }, { key: 'f', content: 'Public key' }, { key: 'a', content: 'Anchored' }, { key: 'e', content: 'Enrolled' }, { key: 'x', content: '' }] }} rows={rows} />
-          : <Text>No vehicles enrolled yet. Without an enrolled key, a signed history is reported as UNKNOWN KEY and set aside; readings files are still checked. Loading the demo enrols the six sample vehicles.</Text>}
+          : <Text>{STATE_TEXT.noVehicles}</Text>}
         {confirm && <Text><Em>Removing the key means signed histories with it no longer count for that vehicle; its open returns are checked again.</Em></Text>}
         <Rechecked list={removed} />
       </Stack>
