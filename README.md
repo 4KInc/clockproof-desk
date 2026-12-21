@@ -51,7 +51,7 @@ Demo return CP-DEMO-0002: a car comes back reading **43,210 km**, on a 40,000 km
 
 5. **The car cannot be released.** With the app's validator on the workflow, moving the ticket to Done is refused while the car is on hold, with the reason. Removing the `clockproof-hold` label by hand changes nothing: the validator reads the hold from the app's own storage, which no user can edit, and the label is put back. A person who can edit the ticket presses **Resolve hold** and picks a reason; the reason and time are kept, an internal comment names them, and the release goes through. The verdict never changes.
 
-   ![Jira refusing the Mark as done transition because Clockproof Desk has the vehicle on hold](docs/images/release-blocked.png)
+   ![Jira refusing the Complete transition because Clockproof Desk has the vehicle on hold, with the panel's Resolve hold button behind](docs/images/release-blocked.png)
 
 6. **The pattern shows across Jira.** From Teamwork Graph, the panel lists the reporter's other checked returns and their verdicts, so a customer with several suspect returns stands out.
 
@@ -150,6 +150,8 @@ A signed history only counts once its key is enrolled for the car, and an anchor
 1. **Enrol a vehicle.** Type its VIN (17 characters, never I, O or Q) and its Ed25519 public key as the maker or telematics provider gives it (64 hex characters or base64). Or attach a `.cpx` and Clockproof Desk reads the key from its header and shows it in full, so you can compare it digit for digit with the provider's before you tick *The key matches* and save. A file can carry any key, which is why that check is yours to make.
 2. **Record an anchor.** Type the record index and the BLAKE2b-256 hash of that record's body as a registry or telematics provider reports it, or take both from a `.cpx` you trust: the file is verified with its own key first, and the page warns that an anchor is only as trustworthy as its source (never take one from the customer whose car it is).
 3. **Every change re-checks that car's open returns** (up to 20 at a time), and says what each one's verdict is now. Removing a key asks for confirmation; signed histories with it stop counting.
+
+![The Vehicles tab: enrolled vehicles with their full public keys and anchored records, and the form to enrol a vehicle](docs/images/vehicles.png)
 
 Bad input gets a plain answer, for example *"A VIN never contains I, O or Q (found O). Check for a 1 or a 0."* or *"That file does not verify (record 400: signature invalid), so it cannot give an anchor."* The checks are pure functions in `src/core/enrol.js`, with tests.
 
