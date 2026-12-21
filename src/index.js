@@ -3,9 +3,10 @@ import ResolverModule from '@forge/resolver';
 
 // @forge/resolver is CommonJS; with "type": "module" the bundler hands us the module object.
 const Resolver = ResolverModule.default ?? ResolverModule;
-import { verifyIssue, factsFor } from './verify.js';
-import { readIssue, writeFields, canBrowse, canEdit, isSiteAdmin, listProjects } from './jira.js';
-import { getResult, getSettings, saveSettings, getEnrolled } from './store.js';
+import { verifyIssue, factsFor, applyHold } from './verify.js';
+import { readIssue, writeFields, canBrowse, canEdit, isSiteAdmin, listProjects, myName, addInternalComment } from './jira.js';
+import { getResult, getSettings, saveSettings, getEnrolled, saveResult } from './store.js';
+import { holdStateOf, checkResolution, resolveHold, resolutionComment, validatorResult, RESOLVE_REASONS } from './core/hold.js';
 import { loadDemoCase, DEMO_CASE_COUNT } from './demo.js';
 import { parseBody, describe, REC, HDR, BODY } from './core/record.js';
 import { embeddedKeyOf } from './core/chain.js';
@@ -39,7 +40,27 @@ async function issueFromContext(context) {
 panel.define('getState', async ({ context }) => {
   const issueId = await issueFromContext(context);
   const [issue, result, settings, editable] = await Promise.all([readIssue(issueId), getResult(issueId), getSettings(), canEdit(issueId)]);
-  return { issue, result, currency: settings.currency, canEdit: editable };
+  return { issue, result, currency: settings.currency, canEdit: editable, hold: holdStateOf(result), resolveReasons: RESOLVE_REASONS };
+});
+
+// Resolve hold: a person who may edit the work item records why the car can be released. The
+// verdict never changes. The reason and time go into the app's record and the work item's
+// property; the person's name goes only into the internal comment, where Jira already holds it.
+panel.define('resolveHold', async ({ payload, context }) => {
+  const issueId = await issueFromContext(context);
+  if (!(await canEdit(issueId))) throw new Error('Only people who can edit this work item can resolve the hold.');
+  const stored = await getResult(issueId);
+  const state = holdStateOf(stored);
+  const ok = checkResolution(state, payload || {});
+  if (ok.error) throw new Error(ok.error);
+  const name = await myName();
+  const commentId = await addInternalComment(issueId, resolutionComment(name, ok, stored));
+  const resolved = resolveHold(state, { ...ok, at: new Date().toISOString(), commentId });
+  const issue = await readIssue(issueId);
+  await applyHold(issue, resolved, null);
+  await saveResult(issueId, { ...stored, hold: resolved });
+  console.log('HOLD RESOLVED', issue.key, ok.reason);
+  return { hold: resolved };
 });
 
 panel.define('saveDetails', async ({ payload, context }) => {
@@ -77,6 +98,20 @@ panel.define('reverify', async ({ context }) => {
 });
 
 export const panelResolver = panel.getDefinitions();
+
+// ---------------------------------------------------------------- release validator
+// Runs on the release transition. It reads the app's own record (Forge KVS), which no user can
+// edit, so neither removing the label nor editing the work item's property releases the car.
+export async function holdValidator(event) {
+  const issueId = event?.issue?.id;
+  if (!issueId) return { result: true };
+  try {
+    return validatorResult(holdStateOf(await getResult(String(issueId))));
+  } catch (e) {
+    console.error('hold validator', issueId, e.message);
+    return { result: false, errorMessage: 'Clockproof Desk could not read the hold for this vehicle. Try again in a moment.' };
+  }
+}
 
 // ---------------------------------------------------------------- admin page
 const admin = new Resolver();

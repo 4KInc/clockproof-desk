@@ -1,6 +1,6 @@
 # Clockproof Desk privacy policy
 
-Last updated: 7 December 2026
+Last updated: 21 December 2026
 
 Clockproof Desk is an Atlassian Forge app for Jira Service Management. This page explains what it reads, what it stores, and where that data stays.
 
@@ -13,11 +13,11 @@ Clockproof Desk is an Atlassian Forge app for Jira Service Management. This page
 
 All storage is Forge app storage (Forge KVS) inside Atlassian's platform, in your site's installation:
 
-- **Verification results**, one per work item: the verdict, the findings, the readings timeline and the cash figure.
+- **Verification results**, one per work item: the verdict, the findings, the readings timeline, the cash figure and the hold. When a person resolves a hold, the app keeps the reason they picked, any note they typed, the time, and the ID of the internal comment it posted. It does not keep their name or account ID.
 - **Enrolled vehicle keys**: each vehicle's VIN, the public key of its signed history and the last record anchored.
 - **Settings**: the currency for the cash figure.
 
-The app also writes back to Jira: the read-only *Mileage verdict* field and the `clockproof-hold` label.
+The app also writes back to Jira: the read-only *Mileage verdict* field, the `clockproof-hold` label, and an issue property `clockproof-result` holding the hold state (verdict, whether the car is held, and any resolution's reason, note, time and comment ID). When a person resolves a hold, the app posts an internal comment in their name, as them (Jira records who wrote it); the Returns at risk page reads the comment's author from Jira when it shows who resolved a hold.
 
 The app does not store Atlassian account IDs, names or email addresses, and it does not track usage.
 

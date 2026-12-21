@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, DatePicker, DynamicTable, Heading, Inline, Label, Lozenge, SectionMessage,
-  Spinner, Stack, Strong, Text, TextArea, Textfield, Em,
+  Select, Spinner, Stack, Strong, Text, TextArea, Textfield, Em,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { LOZENGE, meaningOf } from './verdicts.js';
@@ -35,7 +35,7 @@ function Details({ issue, onSaved }) {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const set = (k) => (e) => { const value = e.target.value; setV((cur) => ({ ...cur, [k]: value })); };
   const save = async () => {
     setSaving(true); setError(null);
     try { onSaved(await invoke('saveDetails', v)); } catch (e) { setError(e.message); }
@@ -45,15 +45,61 @@ function Details({ issue, onSaved }) {
     <Stack space="space.100">
       <Heading as="h4">Return details</Heading>
       <Inline space="space.100" shouldWrap>
-        <Box><Label labelFor="vin">Vehicle (VIN)</Label><Textfield id="vin" value={v.vin} onChange={set('vin')} /></Box>
-        <Box><Label labelFor="rk">Return reading (km)</Label><Textfield id="rk" type="number" value={String(v.returnKm)} onChange={set('returnKm')} /></Box>
-        <Box><Label labelFor="rd">Return date</Label><DatePicker id="rd" value={v.returnDate} onChange={(d) => setV({ ...v, returnDate: d })} /></Box>
-        <Box><Label labelFor="al">Contract allowance (km)</Label><Textfield id="al" type="number" value={String(v.allowanceKm)} onChange={set('allowanceKm')} /></Box>
-        <Box><Label labelFor="rt">Excess rate per km</Label><Textfield id="rt" type="number" value={String(v.rate)} onChange={set('rate')} /></Box>
+        <Box><Label labelFor="vin">Vehicle (VIN)</Label><Textfield id="vin" defaultValue={v.vin} onChange={set('vin')} /></Box>
+        <Box><Label labelFor="rk">Return reading (km)</Label><Textfield id="rk" type="number" defaultValue={String(v.returnKm)} onChange={set('returnKm')} /></Box>
+        <Box><Label labelFor="rd">Return date</Label><DatePicker id="rd" value={v.returnDate} onChange={(d) => setV((cur) => ({ ...cur, returnDate: d }))} /></Box>
+        <Box><Label labelFor="al">Contract allowance (km)</Label><Textfield id="al" type="number" defaultValue={String(v.allowanceKm)} onChange={set('allowanceKm')} /></Box>
+        <Box><Label labelFor="rt">Excess rate per km</Label><Textfield id="rt" type="number" defaultValue={String(v.rate)} onChange={set('rate')} /></Box>
       </Inline>
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
       <Inline><Button appearance="primary" isDisabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save and verify'}</Button></Inline>
     </Stack>
+  );
+}
+
+// The release hold: on hold (with Resolve hold for people who can edit), or resolved with the
+// reason. Resolving never changes the verdict.
+function HoldSection({ hold, reasons, canEdit, onResolved }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(null);
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  if (!hold?.hold) return null;
+  if (hold.resolved) {
+    const r = hold.resolved;
+    const why = r.reason === 'Other' ? r.note : `${r.reason}${r.note ? ` (${r.note})` : ''}`;
+    return (
+      <SectionMessage appearance="success" title="Hold resolved">
+        <Text>{`Resolved ${checkedLabel(r.at)}: ${why}. The verdict is unchanged; the internal comment names who resolved it. New evidence with a different outcome puts the car on hold again.`}</Text>
+      </SectionMessage>
+    );
+  }
+  const save = async () => {
+    setSaving(true); setError(null);
+    try { await invoke('resolveHold', { reason: reason?.value, note }); setOpen(false); onResolved(); } catch (e) { setError(e.message); }
+    setSaving(false);
+  };
+  return (
+    <SectionMessage appearance="error" title="On hold: release refused">
+      <Stack space="space.100">
+        <Text>{`On hold${hold.heldAt ? ` since ${checkedLabel(hold.heldAt)}` : ''}. With the Clockproof validator on the workflow, the release transition is refused until a person resolves the hold with a reason. Removing the clockproof-hold label does not release the car.`}</Text>
+        {!canEdit && <Text><Em>Only people who can edit this work item can resolve the hold.</Em></Text>}
+        {canEdit && !open && <Inline><Button onClick={() => setOpen(true)}>Resolve hold</Button></Inline>}
+        {canEdit && open && (
+          <Stack space="space.100">
+            <Box><Label labelFor="hr">Reason</Label><Select inputId="hr" options={reasons.map((x) => ({ label: x, value: x }))} value={reason} onChange={setReason} placeholder="Pick a reason" /></Box>
+            <Box><Label labelFor="hn">{reason?.value === 'Other' ? 'Why (required)' : 'Note (optional)'}</Label><TextArea id="hn" defaultValue="" onChange={(e) => setNote(e.target.value)} resize="vertical" /></Box>
+            {error && <Text><Strong>{error}</Strong></Text>}
+            <Inline space="space.100">
+              <Button appearance="primary" isDisabled={saving || !reason || (reason.value === 'Other' && !note.trim())} onClick={save}>{saving ? 'Resolving…' : 'Resolve hold'}</Button>
+              <Button appearance="subtle" onClick={() => { setOpen(false); setError(null); }}>Cancel</Button>
+            </Inline>
+            <Text><Em>The reason and time are kept with the result, an internal comment names you, and the label comes off. The verdict does not change.</Em></Text>
+          </Stack>
+        )}
+      </Stack>
+    </SectionMessage>
   );
 }
 
@@ -144,6 +190,8 @@ function App() {
           <Text>{r.cash.line}</Text>
         </SectionMessage>
       )}
+
+      <HoldSection hold={state.hold} reasons={state.resolveReasons || []} canEdit={state.canEdit} onResolved={load} />
 
       <Text>Return reading <Strong>{km(r.returnKm)} km</Strong> · true distance at least <Strong>{km(r.trueKmLowerBound)} km</Strong>
         {issue.allowanceKm !== null ? <> · allowance {km(issue.allowanceKm)} km</> : null}</Text>

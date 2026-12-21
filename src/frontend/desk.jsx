@@ -10,6 +10,20 @@ import { LOZENGE, MEANING } from './verdicts.js';
 const km = (n) => new Intl.NumberFormat('en-GB').format(n);
 const when = (iso) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '');
 
+// Held, resolved (car not yet released) or released, with who resolved the hold and why.
+function HoldCell({ r }) {
+  if (!r.holdStage) return '—';
+  if (r.holdStage === 'held') return <Lozenge appearance="removed">ON HOLD</Lozenge>;
+  const why = r.resolved.reason === 'Other' ? r.resolved.note : r.resolved.reason;
+  return (
+    <Stack>
+      <Lozenge appearance={r.holdStage === 'released' ? 'success' : 'inprogress'}>{r.holdStage === 'released' ? 'RESOLVED, RELEASED' : 'RESOLVED'}</Lozenge>
+      <Text>{`${r.resolvedBy ? `${r.resolvedBy}: ` : ''}${why}`}</Text>
+      <Text><Em>{when(r.resolved.at)}</Em></Text>
+    </Stack>
+  );
+}
+
 function Overview({ data }) {
   if (!data.checked) {
     return (
@@ -24,6 +38,7 @@ function Overview({ data }) {
       <Inline space="space.300" shouldWrap>
         <Stack><Text>Under-billed, at least</Text><Heading as="h2">{total || '—'}</Heading></Stack>
         <Stack><Text>Cars on hold</Text><Heading as="h2">{`${data.onHold} of ${data.checked}`}</Heading></Stack>
+        <Stack><Text>Holds resolved · released</Text><Heading as="h2">{`${data.holds?.resolved || 0} · ${data.holds?.released || 0}`}</Heading></Stack>
         <Stack><Text>Hidden distance on held cars</Text><Heading as="h2">{`${km(data.hiddenKm)} km`}</Heading></Stack>
       </Inline>
       <Stack space="space.050">
@@ -36,12 +51,13 @@ function Overview({ data }) {
       </Stack>
       <DynamicTable
         head={{ cells: [
-          { key: 't', content: 'Return' }, { key: 'v', content: 'Verdict' }, { key: 'm', content: 'Under-billed' },
+          { key: 't', content: 'Return' }, { key: 'v', content: 'Verdict' }, { key: 'h', content: 'Hold' }, { key: 'm', content: 'Under-billed' },
           { key: 'c', content: 'Vehicle' }, { key: 's', content: 'Status' }, { key: 'd', content: 'Checked' },
         ] }}
         rows={data.rows.map((r) => ({ key: r.issueId, cells: [
           { key: 't', content: <Stack><Link href={`/browse/${r.key}`}>{r.key}</Link><Text>{r.summary}</Text></Stack> },
           { key: 'v', content: <Lozenge appearance={LOZENGE[r.verdict]}>{r.verdict}</Lozenge> },
+          { key: 'h', content: <HoldCell r={r} /> },
           { key: 'm', content: r.amount ? <Stack><Strong>{r.amount}</Strong><Text>{`${km(r.underBilledKm)} km`}</Text></Stack> : (r.hold && r.hiddenKm ? <Text>{`${km(r.hiddenKm)} km hidden, within allowance`}</Text> : '—') },
           { key: 'c', content: r.vin || '—' },
           { key: 's', content: r.status },

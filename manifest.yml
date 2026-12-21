@@ -58,13 +58,16 @@ modules:
       render: native
 
   # A return cannot move on while the car is on hold. Admins add it to a transition such as
-  # Resolve or Release vehicle; the verdict's hold label then blocks that transition.
+  # Resolve or Release vehicle. The function reads the hold from the app's own storage, so
+  # removing the clockproof-hold label (only a visible marker) does not release the car.
   jira:workflowValidator:
     - key: hold-validator
       name: Clockproof hold blocks this transition
-      description: Stops the transition while Clockproof Desk has the vehicle on hold (rollback or blocker suspected).
-      expression: "!issue.labels.includes('clockproof-hold')"
-      errorMessage: "Clockproof Desk has this vehicle on hold: the mileage evidence suggests a rollback or a blocker. Resolve the hold before releasing the vehicle (see the Mileage evidence panel)."
+      description: Stops the transition while Clockproof Desk has the vehicle on hold (rollback or blocker suspected) and no one has resolved the hold with a reason.
+      function: hold-validator-fn
+      projectTypes:
+        - company-managed
+        - team-managed
 
   trigger:
     # New tickets, edits and new attachments. ignoreSelf stops the app's own writes looping.
@@ -192,6 +195,8 @@ modules:
       handler: index.explainRecordAction
     - key: list-returns-fn
       handler: index.listReturnsAction
+    - key: hold-validator-fn
+      handler: index.holdValidator
 
 resources:
   - key: panel

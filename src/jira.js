@@ -85,14 +85,61 @@ export async function writeFields(issueId, values) {
   }), 'write fields');
 }
 
-export async function setHoldLabel(issue, hold) {
-  const has = issue.labels.includes(HOLD_LABEL);
-  if (has === hold) return;
-  await ok(await jira(route`/rest/api/3/issue/${issue.id}`, {
+
+// The hold state on the work item itself, as an issue entity property written by the app. It
+// mirrors the app's own record (Forge KVS), which is what the release validator reads.
+export const HOLD_PROPERTY = 'clockproof-result';
+
+export async function setHoldProperty(issueId, value) {
+  await ok(await jira(route`/rest/api/3/issue/${issueId}/properties/${HOLD_PROPERTY}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ update: { labels: [hold ? { add: HOLD_LABEL } : { remove: HOLD_LABEL }] } }),
+    body: JSON.stringify(value),
+  }), 'write hold property');
+}
+
+export async function addLabel(issueId, add) {
+  await ok(await jira(route`/rest/api/3/issue/${issueId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ update: { labels: [add ? { add: HOLD_LABEL } : { remove: HOLD_LABEL }] } }),
   }), 'update label');
+}
+
+// The acting user's display name, read as the user and never stored.
+export async function myName() {
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/myself`);
+    if (res.ok) return (await res.json()).displayName || 'a desk user';
+  } catch (e) { console.log('myself failed', e.message); }
+  return 'a desk user';
+}
+
+// An internal comment (hidden from the customer in a service space). Posted as the user, so
+// Jira records who wrote it; if that is refused, posted as the app with the same text.
+export async function addInternalComment(issueId, text) {
+  const body = JSON.stringify({
+    body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
+    properties: [{ key: 'sd.public.comment', value: { internal: true } }],
+  });
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body };
+  let res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueId}/comment`, init).catch(() => null);
+  if (!res?.ok) {
+    console.log('comment as user failed, posting as the app', res?.status);
+    res = await ok(await jira(route`/rest/api/3/issue/${issueId}/comment`, init), 'add comment');
+  }
+  return String((await res.json()).id);
+}
+
+// Who wrote a comment, asked as the viewing user (null if they cannot see it).
+export async function commentAuthor(issueId, commentId) {
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueId}/comment/${commentId}`);
+    if (!res.ok) return null;
+    return (await res.json()).author?.displayName || null;
+  } catch {
+    return null;
+  }
 }
 
 // Permission checks for the acting user. Forge apps cannot check other users' permissions
@@ -182,7 +229,9 @@ export async function visibleReturns(issueIds) {
     });
     await ok(res, 'fetch returns');
     const page = await res.json();
-    for (const i of page.issues || []) if (!isArchived(i)) out[i.id] = { key: i.key, summary: i.fields.summary, status: i.fields.status?.name || '' };
+    for (const i of page.issues || []) {
+      if (!isArchived(i)) out[i.id] = { key: i.key, summary: i.fields.summary, status: i.fields.status?.name || '', statusCategory: i.fields.status?.statusCategory?.key || '' };
+    }
   }
   return out;
 }

@@ -2,11 +2,12 @@
 // run the deterministic verifier, store the result, set the verdict field and hold label.
 // No model is involved here; the Rovo agent only explains what this produces.
 import { createHash } from 'node:crypto';
-import { readIssue, downloadAttachment, writeFields, setHoldLabel } from './jira.js';
+import { readIssue, downloadAttachment, writeFields, setHoldProperty, addLabel } from './jira.js';
 import { getEnrolled, getSettings, getResult, saveResult } from './store.js';
-import { evaluate, VERDICTS } from './core/verdict.js';
+import { evaluate } from './core/verdict.js';
 import { isChainExport } from './core/chain.js';
 import { looksLikeReadings } from './core/readings.js';
+import { nextHoldState, holdStateOf, labelFix, holdFacts } from './core/hold.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const EVIDENCE = /\.(cpx|bin|csv)$/i;
@@ -35,8 +36,14 @@ export async function verifyIssue(issueIdOrKey, { force = false, reason = 'event
   const fp = fingerprint(issue, enrolled, settings);
   const previous = await getResult(issue.id);
   if (!force && previous?.fingerprint === fp) {
+    // Same evidence, same verdict. The hold still has to match: a removed label goes back on
+    // while the car is held (removing a label is an edit, and leaves the fingerprint alone).
+    const state = holdStateOf(previous);
+    const migrated = !(previous.hold && typeof previous.hold === 'object') && state;
+    await applyHold(issue, state, migrated ? null : state);
+    if (migrated) await saveResult(issue.id, { ...previous, hold: state });
     console.log('SKIP unchanged', issue.key, fp, reason);
-    return previous;
+    return migrated ? { ...previous, hold: state } : previous;
   }
 
   const chains = [];
@@ -64,8 +71,11 @@ export async function verifyIssue(issueIdOrKey, { force = false, reason = 'event
     readingFiles,
     enrolled,
   });
+  const prevHold = holdStateOf(previous);
+  const hold = nextHoldState(prevHold, result, { fingerprint: fp, now: new Date().toISOString() });
   const stored = {
     ...result,
+    hold,
     key: issue.key,
     vin: issue.vin,
     allowanceKm: issue.allowanceKm,
@@ -78,10 +88,18 @@ export async function verifyIssue(issueIdOrKey, { force = false, reason = 'event
   // Write the verdict and the hold to the work item first: the result (and its fingerprint) is
   // stored only once they succeed, so a failed write is retried on the next event.
   if (issue.verdict !== result.verdict) await writeFields(issue.id, { verdict: result.verdict });
-  await setHoldLabel(issue, [VERDICTS.ROLLBACK, VERDICTS.BLOCKER].includes(result.verdict));
+  await applyHold(issue, hold, previous?.hold && typeof previous.hold === 'object' ? previous.hold : null);
   await saveResult(issue.id, stored);
   console.log('VERIFIED', issue.key, result.verdict, reason, fp);
   return stored;
+}
+
+// Bring the work item in line with the hold: the entity property (when the state changed) and
+// the visible label. The release validator reads the app's own record, not either of these.
+export async function applyHold(issue, state, before) {
+  if (state && JSON.stringify(state) !== JSON.stringify(before)) await setHoldProperty(issue.id, state);
+  const fix = labelFix(state, issue.labels);
+  if (fix) await addLabel(issue.id, fix === 'add');
 }
 
 // A compact, citeable summary for the Rovo agent and MCP clients.
@@ -90,6 +108,7 @@ export function factsFor(stored) {
     workItem: stored.key,
     vehicle: stored.vin,
     verdict: stored.verdict,
+    hold: holdFacts(holdStateOf(stored)),
     nextStep: stored.nextStep,
     cash: stored.cash?.line || null,
     returnReadingKm: stored.returnKm,

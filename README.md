@@ -11,16 +11,16 @@ When a leased car comes back, Clockproof Desk checks every piece of mileage evid
 | Atlassian piece | What it does in Clockproof Desk |
 |---|---|
 | Jira Service Management + 6 Forge custom fields | The return ticket is the case file: vehicle, return reading, date, allowance, rate and the read-only verdict |
-| Forge trigger + verifier (plain code, no AI) | Checks every ticket on create, edit and attachment; writes one verdict, a hold label and a cash figure |
+| Forge trigger + verifier (plain code, no AI) | Checks every ticket on create, edit and attachment; writes one verdict, a hold and a cash figure |
 | Issue panel (UI Kit) | Evidence with source file and record number, readings timeline, draft decision, edit-and-re-verify |
-| Workflow validator | A held car cannot be released until a person resolves the hold |
-| Apps menu page | Returns at risk: every checked return, the total under-billed, the cars on hold |
+| Workflow validator (Forge function) | A held car cannot be released until a person resolves the hold with a reason; removing the label does not get around it |
+| Apps menu page | Returns at risk: every checked return, the total under-billed, the cars on hold, and each resolved hold with who resolved it and why |
 | Rovo agent, run from Jira Automation | Posts a cited internal note explaining each new verdict; never changes it |
 | Rovo MCP | The same read-only checks from an outside AI client (tested with Claude Code) |
 | Teamwork Graph API | The return's linked work and the reporter's other returns, with their verdicts |
 | Forge KVS | Enrolled vehicle keys and anchored records, so a rewritten or older history is caught |
 
-From evidence to decision, in Jira: files attached → verified on the ticket → verdict, hold and cash figure → agent explains → a person reviews the draft decision → release blocked until the hold is resolved.
+From evidence to decision, in Jira: files attached → verified on the ticket → verdict, hold and cash figure → agent explains → a person reviews the draft decision → release blocked until a person resolves the hold with a reason.
 
 **Proof you can check:**
 - A registry reading of 46,390 km against a return reading of 43,210 km: the ticket turns **ROLLBACK SUSPECTED** with *"Under-billed by at least 3,180 km × €0.12 = €381.60. Hold before remarketing."*
@@ -47,7 +47,7 @@ Demo return CP-DEMO-0002: a car comes back reading **43,210 km**, on a 40,000 km
 
    ![Internal notes from the Return Mileage Analyst, citing the readings and files behind each verdict](docs/images/agent-note.png)
 
-5. **The car cannot be released.** With the app's validator on the workflow, moving the ticket to Done is refused while the car is on hold, with the reason.
+5. **The car cannot be released.** With the app's validator on the workflow, moving the ticket to Done is refused while the car is on hold, with the reason. Removing the `clockproof-hold` label by hand changes nothing: the validator reads the hold from the app's own storage, which no user can edit, and the label is put back. A person who can edit the ticket presses **Resolve hold** and picks a reason; the reason and time are kept, an internal comment names them, and the release goes through. The verdict never changes.
 
    ![Jira refusing the Mark as done transition because Clockproof Desk has the vehicle on hold](docs/images/release-blocked.png)
 
@@ -67,7 +67,7 @@ A signed history that was edited by hand is caught down to the record: change on
 
 1. **A return ticket arrives** with the vehicle, return reading, return date, contract allowance and rate per km, and the evidence attached: a signed history (`.cpx`) and/or readings files (`.csv`).
 2. **Plain code checks it, with no AI involved.** A Forge trigger runs on every new ticket, edit and attachment, for tickets that name a vehicle or a return reading. The verifier re-checks every Ed25519 signature and BLAKE2b link in a signed history, compares it with the vehicle's enrolled key and the last record the registry anchored, and checks all dated readings against each other and against the return reading.
-3. **One verdict per ticket**, written to the app's own read-only *Mileage verdict* field. Rollback and blocker verdicts also get the `clockproof-hold` label.
+3. **One verdict per ticket**, written to the app's own read-only *Mileage verdict* field. Rollback and blocker verdicts also put the car on hold, shown by the `clockproof-hold` label.
 
    | Verdict | When | Next step shown |
    |---|---|---|
@@ -82,7 +82,7 @@ A signed history that was edited by hand is caught down to the record: change on
 5. **The Mileage evidence panel** on the ticket shows the verdict, the cash line, a "Why" table (each finding with its source file and record number), the readings timeline, the signed-history events, and a draft decision. It works on any Jira Service Management site, with or without Rovo.
 6. **The Return Mileage Analyst** (a Rovo agent) explains a verdict in plain English from the verifier's facts. It never decides or changes the verdict. An Automation rule runs it whenever the verdict changes and posts its explanation as an internal comment for a person to act on. Ask it "Which returns are on hold?" and it lists them with the amounts.
 7. **Returns at risk** (Apps → Clockproof Desk): every checked return the viewer can see, with the total under-billed, the cars on hold and the hidden distance, largest first.
-8. **A held car cannot be released.** A workflow validator refuses the release transition (for example Done) while the car is on hold, with the reason.
+8. **A held car cannot be released.** A workflow validator refuses the release transition (for example Done) while the car is on hold, with the reason. It reads the hold from the app's own storage, not from the label, so removing the label does not release the car (and the label is put back). **Resolve hold** on the panel, for people who can edit the ticket, takes a reason (*Reading corrected after inspection*, *Rollback confirmed, billed*, *Evidence was wrong or belongs to another car*, or *Other* with a note), keeps it with the time, posts an internal comment naming the person, and lets the release through. New evidence that changes the outcome puts the car on hold again.
 9. **Across Jira, from Teamwork Graph:** the panel shows the return's linked work and the other returns the same reporter raised, each with its verdict, so a customer with several suspect returns stands out.
 10. **From any AI client, through MCP:** the same three read-only checks are exposed through Rovo MCP, so an analyst can ask their own AI assistant which returned cars are on hold before they go to auction.
 
@@ -129,7 +129,7 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 
    Change a return reading as in step 4. The verdict changes and an internal comment from the agent follows in about 10 seconds.
 7. **Ask Rovo (optional).** Open Rovo chat, pick *Return Mileage Analyst* and ask "Explain the mileage verdict on <ticket key>" or "Which returns are on hold, and how much is under-billed?".
-8. **Block the release (optional).** Space settings → Workflows → Edit workflow → the transition into **Done** (for example *Mark as done*) → Validate details → add **Clockproof hold blocks this transition** → Update workflow. Now try to move the rollback ticket to Done: Jira refuses, with the reason.
+8. **Block the release (optional).** Space settings → Workflows → Edit workflow → the transition into **Done** (for example *Mark as done*) → Validate details → add **Clockproof hold blocks this transition** → Update workflow. Now try to move the rollback ticket to Done: Jira refuses, with the reason. Remove the `clockproof-hold` label by hand and try Done again: Jira still refuses. Use **Resolve hold** with a reason, and the release goes through, with the reason posted as an internal note.
 9. **Use the tools from your own AI client (optional).** Atlassian Administration → Apps → Sites → your site → Connected apps → Clockproof Desk → View app details → Tools → **Enable tools**. Then connect an MCP client to `https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80`, for example in Claude Code:
    ```sh
    claude mcp add --transport http clockproof-desk https://mcp.atlassian.com/forge/006a6e5e-c19c-4a2c-bce5-3d18f4587e80
@@ -146,7 +146,7 @@ Needs a Jira Service Management site where you are an organization admin; Atlass
 | Panel | `jira:issuePanel` (UI Kit) | Verdict, cash figure, findings, readings, draft decision, Re-verify, Edit return details |
 | Apps menu | `jira:globalPage` | Returns at risk for anyone on the desk (only work items they can see); Get started tab for admins |
 | Admin | `jira:adminPage` (Get started) | Demo loader, currency, enrolled vehicle keys; admins only |
-| Release blocker | `jira:workflowValidator` (Jira expression) | Refuses a release transition while the car has the hold label |
+| Release blocker | `jira:workflowValidator` (Forge function) | Refuses a release transition while the car is on hold and no one has resolved the hold. It reads the app's own record in Forge KVS, which users cannot edit; the label and the `clockproof-result` issue property only mirror it |
 | Context | Teamwork Graph API (`read:graph:issue:jira`, `read:graph:user:atlassian`) | Linked work and the reporter's other returns, asked as the user |
 | Registry | Forge KVS | Enrolled keys per vehicle and the last record anchored, which is how an older copy (ROLLBACK) or a rewritten history (FORK) is caught |
 | Agent | `rovo:agent` + three read-only `action`s | `verify-evidence` returns the stored verdict and findings (it never runs a check itself); `explain-record` reads one signed record; `list-returns` lists checked returns and the total under-billed |
@@ -163,13 +163,13 @@ flowchart TD
     subgraph CODE["Decides: plain code, no AI"]
         TR --> V["Verifier<br/>signed history: Ed25519, BLAKE2b<br/>readings cross-checked"]
         V <--> KVS[("Forge KVS<br/>enrolled keys, anchors, results")]
-        V --> F["Verdict field, hold label, cash figure"]
+        V --> F["Verdict field, hold, cash figure"]
     end
 
     subgraph SEE["People act on it"]
         P["Mileage evidence panel"]
         G["Returns at risk page"]
-        WV["Workflow validator:<br/>no release while on hold"]
+        WV["Workflow validator:<br/>no release until the hold is resolved"]
     end
 
     subgraph AI["AI explains: read-only"]
@@ -182,6 +182,7 @@ flowchart TD
     F --> P
     F --> WV
     KVS --> G
+    KVS --> WV
     TG["Teamwork Graph:<br/>reporter's other returns"] --> P
     F -- "verdict changed" --> AU
     AC -- "reads, as the user" --> KVS
@@ -208,6 +209,6 @@ Clockproof format v1: an 8-byte magic `CLKPRF01`, the 32-byte Ed25519 public key
 
 ## Privacy, licence, support
 
-- **Privacy:** the app stores verification results, enrolled vehicle keys and one setting in Forge app storage, stores no names, emails or account IDs, and sends nothing outside Atlassian (no egress). Details in [PRIVACY.md](PRIVACY.md).
+- **Privacy:** the app stores verification results (with any hold resolution's reason and time), enrolled vehicle keys and one setting in Forge app storage, stores no names, emails or account IDs, and sends nothing outside Atlassian (no egress). Details in [PRIVACY.md](PRIVACY.md).
 - **Licence:** [MIT](LICENSE).
 - **Support:** [open an issue on GitHub](https://github.com/4KInc/clockproof-desk/issues).
