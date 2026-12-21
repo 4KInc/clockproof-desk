@@ -158,7 +158,7 @@ Bad input gets a plain answer, for example *"A VIN never contains I, O or Q (fou
 ## Adopting Clockproof Desk
 
 **Set-up, about 15 minutes for a site admin.**
-1. Install the app. The six fields (Vehicle (VIN), Return reading (km), Return date, Contract mileage allowance (km), Excess rate per km, Mileage verdict) are created by the app; add the first five to your return request type and the Mileage verdict to the work item view.
+1. Install the app. The six fields (Vehicle (VIN), Return reading (km), Return date, Contract mileage allowance (km), Excess rate per km, Mileage verdict) are created by the app; add the first five to your return request type and the Mileage verdict to the work item view. In a team-managed space, first add the six fields to the space (Space settings → Fields → Add field); until then Jira ignores values written to them and returns are not checked. Tested 21 Dec 2026: with the fields added, the release check works there the same way (refused while held, even with the label removed; allowed after Resolve hold).
 2. Add the release check: in the return workflow, on the transition that releases the car (for example to Done), add the validator **Clockproof hold blocks this transition** (Get started, step 4).
 3. Optional, needs Rovo: the Automation rule that posts the Return Mileage Analyst's explanation as an internal note on every new verdict (Get started, step 3).
 4. Enrol your vehicles' keys and record their anchors on the Vehicles tab (*Use it with real cars*). Without this, returns are still checked against readings files; signed histories count once their key is enrolled.
