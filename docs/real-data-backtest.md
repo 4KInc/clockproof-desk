@@ -59,6 +59,13 @@ the car still goes on hold (the reading must be corrected before resale), the fi
 pattern it matches, and **no amount is shown until a person confirms the reading**. 491 of the
 3,432 flagged cars now get that treatment; tests in `test/verdict.test.js` cover both patterns.
 
+## At one return desk
+
+At a desk taking 1,000 returns a year, that rate means about 1.7 holds a year, of which about 0.2 would be likely typing slips held with no amount (1 in 7). This assumes the MOT drop rate (0.17%) carries over to lease returns, which is unproven.
+
+Computed by `tools/desk-projection.mjs` from `docs/mot-backtest-results.json`; pass another
+yearly volume to scale it (for example `node tools/desk-projection.mjs 25000`).
+
 ## Limits
 
 - One pairing (March to March) covers about 2 million cars, not the whole fleet.
