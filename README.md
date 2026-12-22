@@ -14,7 +14,7 @@ When a leased car comes back, Clockproof Desk checks every piece of mileage evid
 | Forge trigger + verifier (plain code, no AI) | Checks every ticket on create, edit and attachment; writes one verdict, a hold and a cash figure |
 | Issue panel and issue context (UI Kit) | Evidence with source file and record number, readings timeline, draft decision, edit-and-re-verify, Resolve hold; the same panel also sits in the ticket's right-hand column for spaces that do not offer app panels |
 | Workflow validator (Forge function) | A held car cannot be released until a person resolves the hold with a reason; removing the label does not get around it |
-| Apps menu page | Returns at risk: every checked return, the total under-billed, the cars on hold, and each resolved hold with who resolved it and why |
+| Apps menu page | Returns at risk: a "needs you" list (held cars and broken signed histories, most money first), then every checked return with filters (on hold, under-billed, needs a look, settled), a verdict picker and search; the total under-billed, the cars on hold, and each resolved hold with who resolved it and why |
 | Rovo agent, run from Jira Automation | Posts a cited internal note explaining each new verdict; never changes it |
 | Rovo MCP | The same read-only checks from an outside AI client (tested with Claude Code) |
 | Teamwork Graph API | The return's linked work and the reporter's other returns, with their verdicts |
@@ -30,7 +30,7 @@ From evidence to decision, in Jira: files attached → verified on the ticket �
 - Type your own numbers: lower a return reading below an inspection reading and the verdict flips; lower the allowance and the cash figure is recalculated (step 4 below).
 - Load the six demo returns from the Clockproof Desk page and each ticket's verdict matches the expected one listed below.
 - Change one byte in a signed history file and attach it again: the ticket turns **CHAIN VOID** and names the exact record (for example `record 400: signature invalid`).
-- `npm test`: 90 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
+- `npm test`: 95 tests. 23 of them are golden vectors whose expected results come from Clockproof's reference verifier (`cp-verify.py`); the JavaScript port matches it on every one, including the failing record index and the error text.
 
 ## The problem
 
@@ -83,7 +83,7 @@ A signed history that was edited by hand is caught down to the record: change on
 4. **The cash figure.** For a rollback or blocker: `under-billed km = max(0, true − allowance) − max(0, reported − allowance)`, times the contract rate. "True" is the highest distance the evidence proves, so the panel says "at least". It is an amount for a person to review before billing, not money recovered. Within the allowance it bills nothing and says the reading still needs correcting before resale. Money is computed in whole 1/10,000 units, never floats.
 5. **The Mileage evidence panel** on the ticket shows the verdict, the cash line, a "Why" table (each finding with its source file and record number), the readings timeline, the signed-history events, and a draft decision. It works on any Jira Service Management site, with or without Rovo.
 6. **The Return Mileage Analyst** (a Rovo agent) explains a verdict in plain English from the verifier's facts. It never decides or changes the verdict. An Automation rule runs it whenever the verdict changes and posts its explanation as an internal comment for a person to act on. Ask it "Which returns are on hold?" and it lists them with the amounts; ask "Which hold was resolved?" and it names the ticket, who resolved it, when, and the reason they gave.
-7. **Returns at risk** (Apps → Clockproof Desk): every checked return the viewer can see, with the total under-billed, the cars on hold and the hidden distance, largest first.
+7. **Returns at risk** (Apps → Clockproof Desk): the returns that need someone first (held cars and broken signed histories, most money first), then every checked return the viewer can see, with filters, a verdict picker and search, the total under-billed, the cars on hold and the hidden distance.
 8. **A held car cannot be released.** A workflow validator refuses the release transition (for example Done) while the car is on hold, with the reason. It reads the hold from the app's own storage, not from the label, so removing the label does not release the car (and the label is put back). **Resolve hold** on the panel, for people who can edit the ticket, takes a reason (*Reading corrected after inspection*, *Rollback confirmed, billed*, *Evidence was wrong or belongs to another car*, or *Other* with a note), keeps it with the time, posts an internal comment naming the person, and lets the release through. New evidence that changes the outcome puts the car on hold again.
 9. **Across Jira, from Teamwork Graph:** the panel shows the return's linked work and the other returns the same reporter raised, each with its verdict, so a customer with several suspect returns stands out.
 10. **From any AI client, through MCP:** the same three read-only checks are exposed through Rovo MCP, so an analyst can ask their own AI assistant which returned cars are on hold before they go to auction.
@@ -254,7 +254,7 @@ what the verifier wrote, and every read checks, as the asking user, that they ca
 
 ```sh
 npm install
-npm test                                  # 90 tests: verifier vectors, cash, verdicts, holds, enrolment, states, listing, real-data sample
+npm test                                  # 95 tests: verifier vectors, cash, verdicts, holds, enrolment, states, listing, desk filters, real-data sample
 npm run backtest:sample                   # 200 real MOT pairs, each checked against its recorded verdict
 ./node_modules/.bin/forge deploy -e development
 ./node_modules/.bin/forge install -e development
