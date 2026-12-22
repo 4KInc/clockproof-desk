@@ -31,6 +31,7 @@ export async function returnsOverview() {
       cashLine: r.cash?.line || null,
       clerical: Boolean(r.cash?.clerical),
       checkedAt: r.checkedAt,
+      done: visible[r.issueId].statusCategory === 'done',
     }))
     .sort((a, b) => (b.hold - a.hold) || (b.amountUnits - a.amountUnits)
       || (ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict)) || a.key.localeCompare(b.key, 'en', { numeric: true }));
